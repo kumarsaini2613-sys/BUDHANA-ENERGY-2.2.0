@@ -28,6 +28,18 @@
   #printReport tr{break-inside:avoid;page-break-inside:avoid}\n  #printReport{display:block!important;width:100%;}
   #printReport .report-total{margin-top:5px;padding:5px;border:1px solid #cbd6df;font-weight:700;break-inside:avoid;font-size:7px;line-height:1.5}
 }
+
+.sld-card{overflow:hidden;border:1px solid #cbd9e5;background:linear-gradient(180deg,#f8fbfe,#eef4f8)}
+.sld-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 10px}
+.sld-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#536577}
+.sld-legend span{display:inline-flex;align-items:center;gap:5px}
+.sld-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sld-canvas{overflow-x:auto;overflow-y:hidden;border:1px solid #d5e0e9;border-radius:13px;background:#fff;box-shadow:inset 0 1px 4px #173b5208;-webkit-overflow-scrolling:touch}
+.sld-canvas svg{display:block;max-width:none}
+.sld-note{font-size:11px;color:#637386;margin:9px 2px 0;line-height:1.5}
+.sld-empty{padding:28px 14px;text-align:center;color:#637386;background:#fff;border:1px dashed #bdcbd7;border-radius:12px}
+@media print{.sld-canvas{overflow:visible}.sld-canvas svg{max-width:100%;height:auto}}
+
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>⚡ SUBSTATION ENERGY AUDIT PRO</h1><p>11 KV · Transformer-wise एवं Feeder-wise Energy Accounting · Offline Personal Edition</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="pill">OFFLINE READY</span><button class="btn secondary small" id="installBtn" style="display:none">ऐप इंस्टॉल करें</button><span id="appStatus" class="pill">ऐप स्थिति जाँच रहे हैं…</span></div></header>
@@ -47,8 +59,14 @@
   <div id="cloudStatus" class="notice">क्लाउड सिंक सेटअप बाकी है। पहले firebase-config.js में अपने Firebase प्रोजेक्ट की कॉन्फ़िगरेशन भरें।</div>
 </section>
 
-<div class="toolbar no-print"><button class="btn" id="addTransformer">＋ ट्रांसफॉर्मर जोड़ें</button><button class="btn secondary" id="saveBtn">डेटा सेव करें</button><button class="btn secondary" id="reportBtn">रिपोर्ट / PDF</button><button class="btn secondary" id="csvBtn">CSV डाउनलोड</button><button class="btn danger" id="resetBtn">नया डेटा</button></div>
+<div class="toolbar no-print"><button class="btn" id="addTransformer">＋ ट्रांसफॉर्मर जोड़ें</button><button class="btn secondary" id="saveBtn">डेटा सेव करें</button><button class="btn secondary" id="reportBtn">रिपोर्ट / PDF</button><button class="btn secondary" id="csvBtn">CSV डाउनलोड</button><button class="btn secondary" id="sldToggleBtn" type="button">⚡ SLD डायग्राम</button><button class="btn danger" id="resetBtn">नया डेटा</button></div>
 <section class="card" id="line33Card"><h2>⚡ 33 kV मासिक प्राप्त एनर्जी</h2><p class="muted">यहाँ पूरे महीने 33 kV से प्राप्त कुल Energy केवल MWh में दर्ज करें। 11 kV के सभी Incomer की मासिक Energy से तुलना करके अंतर निकलेगा।</p><div id="line33Meters"></div><div class="result" id="line33Result">33 kV मासिक Energy दर्ज करने पर 33/11 kV ऊर्जा अंतर यहाँ दिखेगा।</div></section><div id="transformers"></div>
+<section class="card sld-card hidden" id="sldPanel">
+  <div class="sld-toolbar"><div><h2 style="margin:0 0 3px">⚡ Single Line Diagram (SLD)</h2><div class="muted" id="sldHeading">33/11 kV सबस्टेशन का सिंगल लाइन डायग्राम</div></div><button class="btn secondary small" id="sldRefreshBtn" type="button">↻ डायग्राम अपडेट</button></div>
+  <div class="sld-legend"><span><i class="sld-dot" style="background:#1682a5"></i> 33 kV सिस्टम</span><span><i class="sld-dot" style="background:#17865b"></i> 11 kV सिस्टम</span><span><i class="sld-dot" style="background:#d28a18"></i> ब्रेकर / स्विच</span></div>
+  <div class="sld-canvas" id="sldCanvas"><div class="sld-empty">डायग्राम तैयार हो रहा है…</div></div>
+  <p class="sld-note">नोट: यह दर्ज ट्रांसफॉर्मर, इनकमर और आउटगोइंग फीडर के आधार पर बना सांकेतिक SLD है। यह लाइव SCADA, वास्तविक ब्रेकर स्थिति या सुरक्षा/प्रोटेक्शन ड्राइंग नहीं है। वास्तविक साइट ड्राइंग से मिलान अवश्य करें।</p>
+</section>
 <section id="printReport" class="hidden"></section>
 <section class="card"><h2>📊 पूरे सबस्टेशन का एनर्जी बैलेंस</h2><div class="stats"><div class="stat"><span>कुल 11 KV इनकमर ऊर्जा</span><strong id="sumIn">0.000 MWh</strong></div><div class="stat"><span>कुल आउटगोइंग ऊर्जा</span><strong id="sumOut">0.000 MWh</strong></div><div class="stat"><span>ऊर्जा अंतर (इनकमर − आउटगोइंग)</span><strong id="sumDiff">0.000 MWh</strong></div><div class="stat"><span>अंतर प्रतिशत</span><strong id="sumPct">0.00%</strong></div></div><div id="overallStatus" class="result">रीडिंग भरने पर एनर्जी बैलेंस यहाँ दिखेगा।</div><p class="muted">सकारात्मक अंतर = इनकमर ऊर्जा आउटगोइंग से अधिक। नकारात्मक अंतर = आउटगोइंग ऊर्जा इनकमर से अधिक; मीटर, MF, समय-अंतराल और डेटा जाँचें।</p></section>
 <section class="card"><h2>रिपोर्ट सारांश</h2><div id="summaryTable" class="muted">अभी कोई ट्रांसफॉर्मर नहीं जोड़ा गया है।</div></section>
@@ -137,8 +155,63 @@ function renderLine33(force=false){
  $('line33Result').innerHTML=`<b>33 kV मासिक प्राप्त Energy:</b> ${fmt(received)} MWh &nbsp; | &nbsp; <b>कुल 11 kV Incomer Energy:</b> ${fmt(incoming)} MWh<br><b>33/11 kV ऊर्जा अंतर:</b> ${fmt(diff)} MWh &nbsp; | &nbsp; <b>अंतर प्रतिशत:</b> ${pct.toFixed(2)}%`;
 }
 function meterHTML(t,m,kind,index){const key=kind==='incomer'?'incomer':`feeders.${index}`;return `<div class="meter"><div class="meter-title"><span>${esc(m.label)}</span><span class="pill">${kind==='incomer'?'INCOMER':'OUTGOING FEEDER'}</span></div><div class="grid"><div class="field"><label>${kind==='incomer'?'इनकमर का नाम':'आउटगोइंग फीडर का नाम'}</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="label" value="${esc(m.label)}" placeholder="${kind==='incomer'?'जैसे Incomer-1':'जैसे मुजफ्फरनगर फीडर'}"></div><div class="field"><label>मीटर नंबर</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="meterNo" value="${esc(m.meterNo||'')}" placeholder="मीटर नंबर दर्ज करें"></div><div class="field"><label>LCTR</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="lctr" value="${esc(m.lctr||'')}" placeholder="जैसे 600-300/5A"></div><div class="field"><label>CT Connected</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="ctConnected" value="${esc(m.ctConnected||'')}" placeholder="जैसे 600"></div><div class="field"><label>मीटर यूनिट</label><select data-t="${t.id}" data-k="${key}" data-p="unit"><option ${m.unit==='kWh'?'selected':''}>kWh</option><option ${m.unit==='MWh'?'selected':''}>MWh</option></select></div><div class="field"><label>MF (Multiplying Factor)</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="mf" value="${esc(m.mf)}"></div><div class="field"><label>पिछली रीडिंग (${m.unit})</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="prev" value="${esc(m.prev)}"></div><div class="field"><label>वर्तमान रीडिंग (${m.unit})</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="curr" value="${esc(m.curr)}"></div><div class="field"><label>पुरानी रीडिंग की तारीख</label><input type="date" data-t="${t.id}" data-k="${key}" data-p="prevDate" value="${esc(m.prevDate||'')}"></div><div class="field"><label>नई रीडिंग की तारीख</label><input type="date" data-t="${t.id}" data-k="${key}" data-p="currDate" value="${esc(m.currDate||'')}"></div></div><div class="result ${rawDelta(m)<0?'bad':''}" style="margin-top:9px"><div class="muted">रीडिंग अंतर = वर्तमान − पिछली = <b>${fmt(rawDelta(m))} ${m.unit}</b></div><div class="muted">MF के बाद = अंतर × MF = <b>${fmt(mfEnergy(m))} ${m.unit}</b></div><div style="margin-top:5px">अवधि की वास्तविक ऊर्जा: <b>${fmt(energy(m))} MWh</b></div>${rawDelta(m)<0?'<div class="muted" style="color:#b42318">ध्यान दें: वर्तमान रीडिंग पिछली से कम है। मीटर रीसेट/रोलओवर या गलत एंट्री जाँचें।</div>':''}</div></div>`;}
-function render(){ renderLine33(true); $('transformers').innerHTML=transformers.map(t=>`<section class="transformer" data-id="${t.id}"><div class="transformer-head"><h3>🔌 ${esc(t.name)}</h3><button class="btn danger small no-print" data-remove="${t.id}">हटाएँ</button></div><div class="grid"><div class="field"><label>ट्रांसफॉर्मर का नाम</label><input data-t="${t.id}" data-p="name" value="${esc(t.name)}"></div><div class="field"><label>क्षमता (MVA)</label><input data-t="${t.id}" data-p="capacity" type="number" min="0" step="any" value="${esc(t.capacity)}"></div></div>${meterHTML(t,t.incomer,'incomer',0)}<div class="meter-title"><span>आउटगोइंग फीडर</span><button class="btn secondary small no-print" data-addfeeder="${t.id}">＋ फीडर जोड़ें</button></div>${t.feeders.map((m,i)=>`<div>${meterHTML(t,m,'feeder',i)}<div class="no-print" style="text-align:right;margin-top:-7px"><button class="btn danger small" data-rmfeed="${t.id}" data-i="${i}">फीडर हटाएँ</button></div></div>`).join('')}<div class="result"><div class="stats"><div class="stat"><span>इनकमर ऊर्जा</span><strong>${fmt(energy(t.incomer))} MWh</strong></div><div class="stat"><span>कुल आउटगोइंग</span><strong>${fmt(t.feeders.reduce((s,m)=>s+energy(m),0))} MWh</strong></div><div class="stat"><span>ऊर्जा अंतर</span><strong>${fmt(energy(t.incomer)-t.feeders.reduce((s,m)=>s+energy(m),0))} MWh</strong></div><div class="stat"><span>अंतर प्रतिशत</span><strong>${energy(t.incomer)!==0?((energy(t.incomer)-t.feeders.reduce((s,m)=>s+energy(m),0))/energy(t.incomer)*100).toFixed(2):'0.00'}%</strong></div></div></div></section>`).join('');calculate();}
+function render(){ renderLine33(true); if($('sldPanel') && !$('sldPanel').classList.contains('hidden')) renderSLD(); $('transformers').innerHTML=transformers.map(t=>`<section class="transformer" data-id="${t.id}"><div class="transformer-head"><h3>🔌 ${esc(t.name)}</h3><button class="btn danger small no-print" data-remove="${t.id}">हटाएँ</button></div><div class="grid"><div class="field"><label>ट्रांसफॉर्मर का नाम</label><input data-t="${t.id}" data-p="name" value="${esc(t.name)}"></div><div class="field"><label>क्षमता (MVA)</label><input data-t="${t.id}" data-p="capacity" type="number" min="0" step="any" value="${esc(t.capacity)}"></div></div>${meterHTML(t,t.incomer,'incomer',0)}<div class="meter-title"><span>आउटगोइंग फीडर</span><button class="btn secondary small no-print" data-addfeeder="${t.id}">＋ फीडर जोड़ें</button></div>${t.feeders.map((m,i)=>`<div>${meterHTML(t,m,'feeder',i)}<div class="no-print" style="text-align:right;margin-top:-7px"><button class="btn danger small" data-rmfeed="${t.id}" data-i="${i}">फीडर हटाएँ</button></div></div>`).join('')}<div class="result"><div class="stats"><div class="stat"><span>इनकमर ऊर्जा</span><strong>${fmt(energy(t.incomer))} MWh</strong></div><div class="stat"><span>कुल आउटगोइंग</span><strong>${fmt(t.feeders.reduce((s,m)=>s+energy(m),0))} MWh</strong></div><div class="stat"><span>ऊर्जा अंतर</span><strong>${fmt(energy(t.incomer)-t.feeders.reduce((s,m)=>s+energy(m),0))} MWh</strong></div><div class="stat"><span>अंतर प्रतिशत</span><strong>${energy(t.incomer)!==0?((energy(t.incomer)-t.feeders.reduce((s,m)=>s+energy(m),0))/energy(t.incomer)*100).toFixed(2):'0.00'}%</strong></div></div></div></section>`).join('');calculate();}
 function calculate(){renderLine33();let ins=0,outs=0;const rows=[];transformers.forEach(t=>{const a=energy(t.incomer),b=t.feeders.reduce((s,m)=>s+energy(m),0),d=a-b;ins+=a;outs+=b;rows.push({name:t.name,capacity:t.capacity,in:a,out:b,diff:d,pct:a?(d/a*100):0});});const d=ins-outs;$('sumIn').textContent=fmt(ins)+' MWh';$('sumOut').textContent=fmt(outs)+' MWh';$('sumDiff').textContent=fmt(d)+' MWh';$('sumPct').textContent=(ins?(d/ins*100):0).toFixed(2)+'%';$('overallStatus').className='result '+(d<-.000001?'bad':d>0?'warn':'');$('overallStatus').textContent=ins===0&&outs===0?'रीडिंग भरने पर एनर्जी बैलेंस यहाँ दिखेगा।':`कुल ऊर्जा अंतर ${fmt(d)} MWh है। यह मीटर-आधारित अंतर है; इसे सीधे तकनीकी लाइन लॉस न मानें।`; $('summaryTable').innerHTML=rows.length?`<table><thead><tr><th>ट्रांसफॉर्मर</th><th>क्षमता</th><th>इनकमर MWh</th><th>आउटगोइंग MWh</th><th>अंतर MWh</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.capacity)} MVA</td><td>${fmt(r.in)}</td><td>${fmt(r.out)}</td><td>${fmt(r.diff)}</td></tr>`).join('')}</tbody></table>`:'अभी कोई ट्रांसफॉर्मर नहीं जोड़ा गया है।';}
+
+function sldText(value,max=22){const text=String(value??'').trim();return text.length>max?text.slice(0,max-1)+'…':text;}
+function renderSLD(){
+ const host=$('sldCanvas'); if(!host)return;
+ $('sldHeading').textContent=($('stationName').value||'सबस्टेशन')+' · 33/11 kV · '+transformers.length+' ट्रांसफॉर्मर';
+ if(!transformers.length){host.innerHTML='<div class="sld-empty">अभी कोई ट्रांसफॉर्मर दर्ज नहीं है। पहले ट्रांसफॉर्मर जोड़ें।</div>';return;}
+ const gap=34,colW=310,left=34,top=35,maxFeed=Math.max(1,...transformers.map(t=>(t.feeders||[]).length));
+ const width=left*2+transformers.length*colW+(transformers.length-1)*gap;
+ const height=Math.max(520,510+Math.max(0,maxFeed-3)*24);
+ const xFor=i=>left+i*(colW+gap)+colW/2;
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc($('stationName').value)} 33 by 11 kilovolt single line diagram">
+ <defs><linearGradient id="sldBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbfdff"/><stop offset="1" stop-color="#f2f7fa"/></linearGradient><filter id="sldShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#173b52" flood-opacity=".12"/></filter></defs>
+ <rect x="0" y="0" width="${width}" height="${height}" fill="url(#sldBg)"/>
+ <text x="${left}" y="22" fill="#176b87" font-size="12" font-weight="800" letter-spacing="1.4">33 kV SIDE</text>
+ <rect x="${left}" y="${top}" width="${width-left*2}" height="44" rx="10" fill="#e6f3f8" stroke="#b5d5e2"/>
+ <text x="${width/2}" y="${top+17}" text-anchor="middle" fill="#14536b" font-size="13" font-weight="800">33 kV INCOMING SUPPLY / BUS</text>
+ <line x1="${left+18}" y1="${top+32}" x2="${width-left-18}" y2="${top+32}" stroke="#1682a5" stroke-width="5" stroke-linecap="round"/>`;
+ transformers.forEach((t,i)=>{
+  const x=xFor(i),tx=esc(t.name||('Transformer '+(i+1))),cap=esc(t.capacity?t.capacity+' MVA':'Capacity not entered');
+  const feeders=t.feeders||[],count=Math.max(1,feeders.length),spread=Math.min(260,Math.max(190,count*74));
+  const start=x-spread/2,step=count>1?spread/(count-1):0;
+  svg+=`<line x1="${x}" y1="${top+44}" x2="${x}" y2="116" stroke="#1682a5" stroke-width="4"/>
+  <rect x="${x-11}" y="78" width="22" height="22" rx="4" fill="#fff7e8" stroke="#d28a18" stroke-width="2"/><path d="M${x-6} 94 L${x+6} 82" stroke="#b7791f" stroke-width="2.5"/><text x="${x+17}" y="92" fill="#8a5a12" font-size="9">CB</text>
+  <line x1="${x}" y1="116" x2="${x}" y2="139" stroke="#1682a5" stroke-width="4"/>
+  <rect x="${x-91}" y="139" width="182" height="76" rx="12" fill="#fff" stroke="#83b6c9" stroke-width="2"/>
+  <circle cx="${x-25}" cy="177" r="20" fill="#eaf5f9" stroke="#1682a5" stroke-width="3"/><circle cx="${x+25}" cy="177" r="20" fill="#eaf5f9" stroke="#1682a5" stroke-width="3"/><path d="M${x-11} 177 Q${x} 157 ${x+11} 177 Q${x} 197 ${x-11} 177" fill="none" stroke="#1682a5" stroke-width="2.5"/>
+  <text x="${x}" y="230" text-anchor="middle" fill="#163b53" font-size="12" font-weight="800">${tx}</text><text x="${x}" y="245" text-anchor="middle" fill="#617386" font-size="10">33/11 kV · ${cap}</text>
+  <line x1="${x}" y1="215" x2="${x}" y2="266" stroke="#17865b" stroke-width="4"/>
+  <rect x="${x-86}" y="266" width="172" height="38" rx="8" fill="#f0faf4" stroke="#9acdb2"/>
+  <text x="${x}" y="281" text-anchor="middle" fill="#176b48" font-size="10" font-weight="800">11 kV INCOMER / METER</text>
+  <text x="${x}" y="295" text-anchor="middle" fill="#476b59" font-size="9">${esc(sldText(t.incomer?.label||'Incomer',12))} · Mtr ${esc(sldText(t.incomer?.meterNo||'—',10))} · MF ${esc(t.incomer?.mf||'—')}</text>
+  <line x1="${x}" y1="304" x2="${x}" y2="331" stroke="#17865b" stroke-width="4"/>
+  <line x1="${x-spread/2-18}" y1="331" x2="${x+spread/2+18}" y2="331" stroke="#17865b" stroke-width="6" stroke-linecap="round"/>
+  <text x="${x}" y="350" text-anchor="middle" fill="#176b48" font-size="10" font-weight="800">11 kV BUSBAR</text>`;
+  if(!feeders.length)svg+=`<text x="${x}" y="392" text-anchor="middle" fill="#7b8997" font-size="11">कोई आउटगोइंग फीडर दर्ज नहीं</text>`;
+  feeders.forEach((f,j)=>{
+   const fx=count===1?x:start+j*step;
+   svg+=`<line x1="${fx}" y1="331" x2="${fx}" y2="377" stroke="#17865b" stroke-width="2.5"/>
+   <rect x="${fx-8}" y="377" width="16" height="17" rx="3" fill="#fff7e8" stroke="#d28a18" stroke-width="1.7"/><path d="M${fx-5} 390 L${fx+5} 380" stroke="#b7791f" stroke-width="2"/>
+   <line x1="${fx}" y1="394" x2="${fx}" y2="408" stroke="#17865b" stroke-width="2.5"/>
+   <rect x="${fx-52}" y="408" width="104" height="65" rx="8" fill="#fff" stroke="#9acdb2" stroke-width="1.5"/>
+   <text x="${fx}" y="424" text-anchor="middle" fill="#176b48" font-size="10" font-weight="800">OUTGOING ${j+1}</text>
+   <text x="${fx}" y="439" text-anchor="middle" fill="#253f50" font-size="10">${esc(sldText(f.label||('Feeder '+(j+1)),16))}</text>
+   <text x="${fx}" y="453" text-anchor="middle" fill="#637386" font-size="8.5">Mtr: ${esc(sldText(f.meterNo||'—',14))}</text>
+   <text x="${fx}" y="465" text-anchor="middle" fill="#637386" font-size="8.5">MF: ${esc(f.mf||'—')}</text>
+   <line x1="${fx}" y1="473" x2="${fx}" y2="492" stroke="#17865b" stroke-width="2.5"/><path d="M${fx-5} 492 L${fx+5} 492" stroke="#17865b" stroke-width="2.5"/>`;
+  });
+ });
+ svg+=`<text x="${left}" y="${height-13}" fill="#748394" font-size="9">SCHEMATIC ONLY · NOT FOR SWITCHING / PROTECTION OPERATIONS</text></svg>`;
+ host.innerHTML=svg;
+}
+function toggleSLD(){const panel=$('sldPanel');panel.classList.toggle('hidden');if(!panel.classList.contains('hidden')){renderSLD();$('sldToggleBtn').textContent='✕ SLD बंद करें';panel.scrollIntoView({behavior:'smooth',block:'start'});}else{$('sldToggleBtn').textContent='⚡ SLD डायग्राम';}}
+$('sldToggleBtn').addEventListener('click',toggleSLD);
+$('sldRefreshBtn').addEventListener('click',renderSLD);
+
 function getMeter(t,key){if(key==='incomer')return t.incomer;const i=Number(key.split('.')[1]);return t.feeders[i];}
 // Typing ke dauran DOM ko dobara render nahi karte; isse mobile keyboard/focus bana rehta hai.
 function updateFromField(el){
