@@ -1,11 +1,10 @@
-// Firebase Web App configuration
-// Firebase Console > Project settings > Your apps > Web app > SDK setup
-// नीचे अपने प्रोजेक्ट की वास्तविक values भरें। इन values के बिना cloud sync चालू नहीं होगा.
+// Firebase Web App configuration for the user's energy-acount project
 window.ENERGY_FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyCL5mZElYVRqG8DfQYqx693uAPQK_iNh6k",
+  authDomain: "energy-acount.firebaseapp.com",
+  projectId: "energy-acount",
+  storageBucket: "energy-acount.firebasestorage.app",
+  messagingSenderId: "675818041511",
+  appId: "1:675818041511:web:651d88c5d80e09ad49ab82",
+  measurementId: "G-F2NVCFF10X"
 };
