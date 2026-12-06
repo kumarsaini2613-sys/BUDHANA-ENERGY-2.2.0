@@ -55,14 +55,32 @@
 <div class="notice"><b>गणना का नियम:</b> पहले वर्तमान रीडिंग में से पिछली रीडिंग घटेगी, फिर उस मीटर के अपने MF से गुणा होगा। यदि यूनिट kWh है तो परिणाम को 1,000 से भाग देकर MWh में बदला जाएगा। यदि यूनिट MWh है तो भाग नहीं होगा।<br><br><b>महत्वपूर्ण:</b> यह ऊर्जा लेखांकन सहायक है, सुरक्षा/प्रोटेक्शन या लाइव ग्रिड संचालन का उपकरण नहीं। गणना मानती है कि मीटर डिस्प्ले की रीडिंग MF लगाने से पहले की है। यदि किसी मीटर में MF पहले से लागू है तो उसका MF = 1 रखें।</div>
 <div class="footer">डेटा पहले इसी डिवाइस के Local Storage में सुरक्षित रहता है। Firebase सेटअप और लॉगिन के बाद चुने हुए बिजली घर का डेटा उसी खाते वाले मोबाइल और कंप्यूटर में सिंक होगा। CSV बैकअप भी रखें। सभी परिणाम MWh में सामान्यीकृत किए जाते हैं। दशमलव के लिए 12.50 या 12,50 दोनों लिख सकते हैं; परिणाम अधिकतम 6 दशमलव तक दिखेंगे।</div>
 </main>
+<script src="./station-defaults.js"></script>
 <script>
 const $=id=>document.getElementById(id);let transformers=[];let nextId=1;
 const STATIONS=["अलीपुर अटेरना", "वैल्ली", "कुरथल", "चंदेड़ी", "अटाली", "मिण्डकली", "जौला", "कुरलसी", "बिराल", "परासौली", "फुगाना", "करोदा महाजन", "सरनावाली", "डूंगर", "बुढ़ाना रूरल", "बुढ़ाना टाउन", "लुसाना", "हबीबपुर", "खानपुर", "मोहम्मदपुर राय सिंह", "गढ़ी नोवाबाद", "कुरावा", "खरड़", "भोरा कलां", "आदमपुर", "काकड़ा", "शहपुर", "शोरम", "शाहडाब्बर"];
 const RECORDS_KEY='substationEnergyAudit29V1';let activeStation='';let line33={incomer:null,outgoing:null};
 function allRecords(){try{return JSON.parse(localStorage.getItem(RECORDS_KEY)||'{}')}catch(e){return {}}}
 function saveActive(silent=true){try{const all=allRecords();all[activeStation||$('stationName').value]=payload();localStorage.setItem(RECORDS_KEY,JSON.stringify(all));window.dispatchEvent(new CustomEvent('energy-local-save',{detail:{station:activeStation||$('stationName').value,payload:all[activeStation||$('stationName').value]}}));}catch(e){if(!silent)alert('डेटा सेव नहीं हो पाया। मोबाइल स्टोरेज जाँचें।')}}
-function freshStation(){transformers=[newTransformer()];line33=freshLine33();$('period').value='';render();saveActive();}
-function switchStation(){const selected=$('stationName').value;saveActive();activeStation=selected;window.dispatchEvent(new CustomEvent('energy-active-station',{detail:{station:selected}}));const all=allRecords();const p=all[selected];if(p){applyPayload(p)}else{freshStation()}}
+function withMaster(existing,station){
+  const master=window.SUBSTATION_DEFAULTS&&window.SUBSTATION_DEFAULTS[station];
+  if(!master)return existing;
+  const base=JSON.parse(JSON.stringify(master));
+  if(existing){
+    base.period=existing.period||'';
+    (base.transformers||[]).forEach((t,i)=>{
+      const oldT=(existing.transformers||[])[i]||{};
+      [t.incomer,...(t.feeders||[])].forEach((m,j)=>{
+        const oldM=j===0?oldT.incomer:(oldT.feeders||[])[j-1];
+        if(oldM){m.prev=oldM.prev??m.prev;m.curr=oldM.curr??m.curr;m.prevDate=oldM.prevDate||'';m.currDate=oldM.currDate||'';}
+      });
+    });
+    if(existing.line33)base.line33=existing.line33;
+  }
+  return base;
+}
+function freshStation(){const selected=activeStation||$('stationName').value;const preset=window.SUBSTATION_DEFAULTS&&window.SUBSTATION_DEFAULTS[selected];if(preset){applyPayload(JSON.parse(JSON.stringify(preset)));saveActive();return;}transformers=[newTransformer()];line33=freshLine33();$('period').value='';render();saveActive();}
+function switchStation(){const selected=$('stationName').value;saveActive();activeStation=selected;window.dispatchEvent(new CustomEvent('energy-active-station',{detail:{station:selected}}));const all=allRecords();const p=all[selected];if(p){applyPayload(withMaster(p,selected));saveActive()}else{freshStation()}}
 function applyPayload(x){$('period').value=x.period||'';transformers=x.transformers||[newTransformer()];transformers.forEach((t,i)=>{if(t.incomer && t.incomer.label==='11 KV Incomer')t.incomer.label='Incomer '+(i+1);[t.incomer,...(t.feeders||[])].forEach(m=>{m.prevDate=m.prevDate||'';m.currDate=m.currDate||'';});});line33=x.line33||freshLine33();[line33.incomer,line33.outgoing].forEach(m=>{m.prevDate=m.prevDate||'';m.currDate=m.currDate||'';});nextId=x.nextId||1;render();}
 function meter(label){return {label,meterNo:'',unit:'kWh',mf:'1',prev:'0',curr:'0',prevDate:'',currDate:''};}
 function freshLine33(){return {incomer:meter('33 kV Incomer'),outgoing:meter('33 kV Outgoing')};}
@@ -108,7 +126,7 @@ function renderLine33(){
  const a=energy(line33.incomer),b=energy(line33.outgoing),d=a-b,pct=a?(d/a*100):0;
  $('line33Result').innerHTML=`<b>33 kV इनकमर:</b> ${fmt(a)} MWh &nbsp; | &nbsp; <b>33 kV आउटगोइंग:</b> ${fmt(b)} MWh<br><b>33 kV लाइन लॉस:</b> ${fmt(d)} MWh &nbsp; | &nbsp; <b>लॉस प्रतिशत:</b> ${pct.toFixed(2)}%`;
 }
-function meterHTML(t,m,kind,index){const key=kind==='incomer'?'incomer':`feeders.${index}`;return `<div class="meter"><div class="meter-title"><span>${esc(m.label)}</span><span class="pill">${kind==='incomer'?'INCOMER':'OUTGOING FEEDER'}</span></div><div class="grid"><div class="field"><label>${kind==='incomer'?'इनकमर का नाम':'आउटगोइंग फीडर का नाम'}</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="label" value="${esc(m.label)}" placeholder="${kind==='incomer'?'जैसे Incomer-1':'जैसे मुजफ्फरनगर फीडर'}"></div><div class="field"><label>मीटर नंबर</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="meterNo" value="${esc(m.meterNo||'')}" placeholder="मीटर नंबर दर्ज करें"></div><div class="field"><label>मीटर यूनिट</label><select data-t="${t.id}" data-k="${key}" data-p="unit"><option ${m.unit==='kWh'?'selected':''}>kWh</option><option ${m.unit==='MWh'?'selected':''}>MWh</option></select></div><div class="field"><label>MF (Multiplying Factor)</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="mf" value="${esc(m.mf)}"></div><div class="field"><label>पिछली रीडिंग (${m.unit})</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="prev" value="${esc(m.prev)}"></div><div class="field"><label>वर्तमान रीडिंग (${m.unit})</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="curr" value="${esc(m.curr)}"></div><div class="field"><label>पुरानी रीडिंग की तारीख</label><input type="date" data-t="${t.id}" data-k="${key}" data-p="prevDate" value="${esc(m.prevDate||'')}"></div><div class="field"><label>नई रीडिंग की तारीख</label><input type="date" data-t="${t.id}" data-k="${key}" data-p="currDate" value="${esc(m.currDate||'')}"></div></div><div class="result ${rawDelta(m)<0?'bad':''}" style="margin-top:9px"><div class="muted">रीडिंग अंतर = वर्तमान − पिछली = <b>${fmt(rawDelta(m))} ${m.unit}</b></div><div class="muted">MF के बाद = अंतर × MF = <b>${fmt(mfEnergy(m))} ${m.unit}</b></div><div style="margin-top:5px">अवधि की वास्तविक ऊर्जा: <b>${fmt(energy(m))} MWh</b></div>${rawDelta(m)<0?'<div class="muted" style="color:#b42318">ध्यान दें: वर्तमान रीडिंग पिछली से कम है। मीटर रीसेट/रोलओवर या गलत एंट्री जाँचें।</div>':''}</div></div>`;}
+function meterHTML(t,m,kind,index){const key=kind==='incomer'?'incomer':`feeders.${index}`;return `<div class="meter"><div class="meter-title"><span>${esc(m.label)}</span><span class="pill">${kind==='incomer'?'INCOMER':'OUTGOING FEEDER'}</span></div><div class="grid"><div class="field"><label>${kind==='incomer'?'इनकमर का नाम':'आउटगोइंग फीडर का नाम'}</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="label" value="${esc(m.label)}" placeholder="${kind==='incomer'?'जैसे Incomer-1':'जैसे मुजफ्फरनगर फीडर'}"></div><div class="field"><label>मीटर नंबर</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="meterNo" value="${esc(m.meterNo||'')}" placeholder="मीटर नंबर दर्ज करें"></div><div class="field"><label>मीटर यूनिट</label><select data-t="${t.id}" data-k="${key}" data-p="unit"><option ${m.unit==='kWh'?'selected':''}>kWh</option><option ${m.unit==='MWh'?'selected':''}>MWh</option></select></div><div class="field"><label>MF (Multiplying Factor)</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="mf" value="${esc(m.mf)}"></div><div class="field"><label>CT Ratio / LCTR</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="ctRatio" value="${esc(m.ctRatio||'')}" placeholder="जैसे 600-300/5A"></div><div class="field"><label>CT Connected</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="ctConnected" value="${esc(m.ctConnected||'')}" placeholder="जैसे 600"></div><div class="field"><label>पिछली रीडिंग (${m.unit})</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="prev" value="${esc(m.prev)}"></div><div class="field"><label>वर्तमान रीडिंग (${m.unit})</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="curr" value="${esc(m.curr)}"></div><div class="field"><label>पुरानी रीडिंग की तारीख</label><input type="date" data-t="${t.id}" data-k="${key}" data-p="prevDate" value="${esc(m.prevDate||'')}"></div><div class="field"><label>नई रीडिंग की तारीख</label><input type="date" data-t="${t.id}" data-k="${key}" data-p="currDate" value="${esc(m.currDate||'')}"></div></div><div class="result ${rawDelta(m)<0?'bad':''}" style="margin-top:9px"><div class="muted">रीडिंग अंतर = वर्तमान − पिछली = <b>${fmt(rawDelta(m))} ${m.unit}</b></div><div class="muted">MF के बाद = अंतर × MF = <b>${fmt(mfEnergy(m))} ${m.unit}</b></div><div style="margin-top:5px">अवधि की वास्तविक ऊर्जा: <b>${fmt(energy(m))} MWh</b></div>${rawDelta(m)<0?'<div class="muted" style="color:#b42318">ध्यान दें: वर्तमान रीडिंग पिछली से कम है। मीटर रीसेट/रोलओवर या गलत एंट्री जाँचें।</div>':''}</div></div>`;}
 function render(){ renderLine33(); $('transformers').innerHTML=transformers.map(t=>`<section class="transformer" data-id="${t.id}"><div class="transformer-head"><h3>🔌 ${esc(t.name)}</h3><button class="btn danger small no-print" data-remove="${t.id}">हटाएँ</button></div><div class="grid"><div class="field"><label>ट्रांसफॉर्मर का नाम</label><input data-t="${t.id}" data-p="name" value="${esc(t.name)}"></div><div class="field"><label>क्षमता (MVA)</label><input data-t="${t.id}" data-p="capacity" type="number" min="0" step="any" value="${esc(t.capacity)}"></div></div>${meterHTML(t,t.incomer,'incomer',0)}<div class="meter-title"><span>आउटगोइंग फीडर</span><button class="btn secondary small no-print" data-addfeeder="${t.id}">＋ फीडर जोड़ें</button></div>${t.feeders.map((m,i)=>`<div>${meterHTML(t,m,'feeder',i)}<div class="no-print" style="text-align:right;margin-top:-7px"><button class="btn danger small" data-rmfeed="${t.id}" data-i="${i}">फीडर हटाएँ</button></div></div>`).join('')}<div class="result"><div class="stats"><div class="stat"><span>इनकमर ऊर्जा</span><strong>${fmt(energy(t.incomer))} MWh</strong></div><div class="stat"><span>कुल आउटगोइंग</span><strong>${fmt(t.feeders.reduce((s,m)=>s+energy(m),0))} MWh</strong></div><div class="stat"><span>ऊर्जा अंतर</span><strong>${fmt(energy(t.incomer)-t.feeders.reduce((s,m)=>s+energy(m),0))} MWh</strong></div><div class="stat"><span>अंतर प्रतिशत</span><strong>${energy(t.incomer)!==0?((energy(t.incomer)-t.feeders.reduce((s,m)=>s+energy(m),0))/energy(t.incomer)*100).toFixed(2):'0.00'}%</strong></div></div></div></section>`).join('');calculate();}
 function calculate(){renderLine33();let ins=0,outs=0;const rows=[];transformers.forEach(t=>{const a=energy(t.incomer),b=t.feeders.reduce((s,m)=>s+energy(m),0),d=a-b;ins+=a;outs+=b;rows.push({name:t.name,capacity:t.capacity,in:a,out:b,diff:d,pct:a?(d/a*100):0});});const d=ins-outs;$('sumIn').textContent=fmt(ins)+' MWh';$('sumOut').textContent=fmt(outs)+' MWh';$('sumDiff').textContent=fmt(d)+' MWh';$('sumPct').textContent=(ins?(d/ins*100):0).toFixed(2)+'%';$('overallStatus').className='result '+(d<-.000001?'bad':d>0?'warn':'');$('overallStatus').textContent=ins===0&&outs===0?'रीडिंग भरने पर एनर्जी बैलेंस यहाँ दिखेगा।':`कुल ऊर्जा अंतर ${fmt(d)} MWh है। यह मीटर-आधारित अंतर है; इसे सीधे तकनीकी लाइन लॉस न मानें।`; $('summaryTable').innerHTML=rows.length?`<table><thead><tr><th>ट्रांसफॉर्मर</th><th>क्षमता</th><th>इनकमर MWh</th><th>आउटगोइंग MWh</th><th>अंतर MWh</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.capacity)} MVA</td><td>${fmt(r.in)}</td><td>${fmt(r.out)}</td><td>${fmt(r.diff)}</td></tr>`).join('')}</tbody></table>`:'अभी कोई ट्रांसफॉर्मर नहीं जोड़ा गया है।';}
 function getMeter(t,key){if(key==='incomer')return t.incomer;const i=Number(key.split('.')[1]);return t.feeders[i];}
@@ -144,8 +162,8 @@ function load(){
   // पुराने संस्करण का डेटा सुरक्षित रखते हुए उसे पहले बिजली घर में माइग्रेट करें।
   if(!Object.keys(all).length){try{const legacy=JSON.parse(localStorage.getItem('substationEnergyAuditV1'));if(legacy){legacy.stationName=STATIONS[0];all[STATIONS[0]]=legacy;localStorage.setItem(RECORDS_KEY,JSON.stringify(all));}}catch(e){}}
   $('stationName').value=STATIONS[0];activeStation=STATIONS[0];window.dispatchEvent(new CustomEvent('energy-active-station',{detail:{station:activeStation}}));line33=freshLine33();
-  if(all[STATIONS[0]]){applyPayload(all[STATIONS[0]]);return true;}
-  transformers=[newTransformer()];render();return true;
+  if(all[STATIONS[0]]){applyPayload(withMaster(all[STATIONS[0]],STATIONS[0]));saveActive();return true;}
+  freshStation();return true;
 }
 $('stationName').addEventListener('change',switchStation);
 $('resetBtn').onclick=()=>{if(confirm('क्या आप नया खाली डेटा शुरू करना चाहते हैं? पहले सेव/CSV बैकअप कर लें।')){transformers=[];nextId=1;$('period').value='';transformers.push(newTransformer());render();saveActive();}};
@@ -160,6 +178,7 @@ function buildPrintReport(){
         <td>${esc(t.name)}${i===0?`<br><small>${esc(t.capacity)} MVA</small>`:''}</td>
         <td>${esc(m.kind)}<br>${esc(m.label)}</td>
         <td>${esc(m.meterNo||'—')}</td>
+        <td>${esc(m.ctRatio||"—")}</td><td>${esc(m.ctConnected||"—")}</td>
         <td>${esc(m.unit)}</td>
         <td>${fmt(val(m.prev))}<br><small>${esc(m.prevDate||'तारीख नहीं')}</small></td>
         <td>${fmt(val(m.curr))}<br><small>${esc(m.currDate||'तारीख नहीं')}</small></td>
@@ -168,7 +187,7 @@ function buildPrintReport(){
       </tr>`;
     });
   });
-  [line33.incomer,line33.outgoing].forEach((m,i)=>{rows+=`<tr><td>33 kV Line</td><td>${i===0?'33 kV Incomer':'33 kV Outgoing'}<br>${esc(m.label)}</td><td>${esc(m.meterNo||'—')}</td><td>${esc(m.unit)}</td><td>${fmt(val(m.prev))}<br><small>${esc(m.prevDate||'तारीख नहीं')}</small></td><td>${fmt(val(m.curr))}<br><small>${esc(m.currDate||'तारीख नहीं')}</small></td><td>${fmt(val(m.mf))}</td><td>${fmt(energy(m))}</td></tr>`;});
+  [line33.incomer,line33.outgoing].forEach((m,i)=>{rows+=`<tr><td>33 kV Line</td><td>${i===0?'33 kV Incomer':'33 kV Outgoing'}<br>${esc(m.label)}</td><td>${esc(m.meterNo||'—')}</td><td>—</td><td>—</td><td>${esc(m.unit)}</td><td>${fmt(val(m.prev))}<br><small>${esc(m.prevDate||'तारीख नहीं')}</small></td><td>${fmt(val(m.curr))}<br><small>${esc(m.currDate||'तारीख नहीं')}</small></td><td>${fmt(val(m.mf))}</td><td>${fmt(energy(m))}</td></tr>`;});
   const ins=transformers.reduce((s,t)=>s+energy(t.incomer),0);
   const outs=transformers.reduce((s,t)=>s+t.feeders.reduce((a,m)=>a+energy(m),0),0);
   const diff=ins-outs; const lineDiff=energy(line33.incomer)-energy(line33.outgoing); const linePct=energy(line33.incomer)?lineDiff/energy(line33.incomer)*100:0;
@@ -176,8 +195,8 @@ function buildPrintReport(){
     <p class="report-meta"><b>सबस्टेशन:</b> ${station} &nbsp; | &nbsp; <b>रीडिंग अवधि:</b> ${period}</p>
     <table><thead><tr>
       <th>ट्रांसफॉर्मर / क्षमता</th><th>मीटर का प्रकार / नाम</th><th>मीटर नंबर</th>
-      <th>यूनिट</th><th>पिछली रीडिंग / तारीख</th><th>नई रीडिंग / तारीख</th><th>MF</th><th>ऊर्जा (MWh)</th>
-    </tr></thead><tbody>${rows||'<tr><td colspan="8">कोई ट्रांसफॉर्मर डेटा उपलब्ध नहीं है।</td></tr>'}</tbody></table>
+      <th>CT Ratio</th><th>CT Connected</th><th>यूनिट</th><th>पिछली रीडिंग / तारीख</th><th>नई रीडिंग / तारीख</th><th>MF</th><th>ऊर्जा (MWh)</th>
+    </tr></thead><tbody>${rows||'<tr><td colspan="10">कोई ट्रांसफॉर्मर डेटा उपलब्ध नहीं है।</td></tr>'}</tbody></table>
     <div class="report-total">
       <b>11 kV ENERGY SUMMARY</b><br>
       कुल प्राप्त ऊर्जा (Incomer): ${fmt(ins)} MWh &nbsp; | &nbsp; कुल भेजी गई ऊर्जा (Outgoing): ${fmt(outs)} MWh &nbsp; | &nbsp; ऊर्जा अंतर: ${fmt(diff)} MWh &nbsp; | &nbsp; अंतर प्रतिशत: ${(ins?(diff/ins*100):0).toFixed(2)}%
@@ -209,7 +228,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installBtn.style.display='inline-block';});
 installBtn.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installBtn.style.display='none';});
 window.addEventListener('appinstalled',()=>{installBtn.style.display='none';appStatus.textContent='ऐप इंस्टॉल हो गया';});
-window.applyEnergyCloudPayload=function(p){applyPayload(p);calculate();};
+window.applyEnergyCloudPayload=function(p){applyPayload(withMaster(p,activeStation));saveActive();calculate();};
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>

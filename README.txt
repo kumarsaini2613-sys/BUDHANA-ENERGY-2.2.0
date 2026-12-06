@@ -44,3 +44,7 @@ Energy = (Current reading - Previous reading) × MF. kWh is divided by 1000 to d
 The 11 kV balance and 33 kV line balance are shown separately. Energy difference is meter-based balance, not automatically a confirmed technical line loss.
 
 This is an accounting aid, not a protection or live-grid operation tool.
+
+
+PRELOADED SUBSTATION MASTER DATA
+All 29 substations are preloaded from the OLD MF values in Sheet1 of the supplied workbook. UPDATED MAY / UPDATED MF columns are intentionally not used. Meter number, MF(MWH), LCTR and CT CONNECTED are included where provided. Reading values start at 0 and must be entered by the operator. Blank source fields remain blank. Data is saved per device; use CSV backup. Firebase config must be completed separately for cloud sync.
