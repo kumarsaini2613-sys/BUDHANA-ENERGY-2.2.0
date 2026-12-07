@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b55">
+<meta name="description" content="11 KV Substation Energy Audit Pro - offline transformer and feeder energy accounting">
+<meta name="application-name" content="Substation Energy Audit Pro">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Substation Energy Audit Pro</title>
+<style>
+:root{--navy:#123b55;--blue:#176b87;--bg:#f3f6f9;--card:#fff;--ink:#17212b;--muted:#667585;--line:#dce4eb;--green:#147d4b;--red:#b42318;--amber:#946200}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}.wrap{max-width:980px;margin:auto;padding:14px}.hero{background:linear-gradient(135deg,#123b55,#176b87);color:white;padding:20px;border-radius:18px;margin-bottom:14px}.hero h1{font-size:21px;margin:0 0 5px}.hero p{margin:0;color:#dcecf4;font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:650;background:var(--navy);color:white;cursor:pointer}.btn.secondary{background:#e5edf3;color:var(--navy)}.btn.danger{background:#fff0ef;color:var(--red)}.btn.small{padding:7px 10px;font-size:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #102b3d08}.card h2,.card h3{margin:0 0 12px}.card h2{font-size:18px}.card h3{font-size:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field input,.field select{width:100%;border:1px solid #cbd6df;border-radius:9px;padding:10px;font:inherit;background:white;color:var(--ink);min-width:0}.muted{color:var(--muted);font-size:12px}.transformer{border:1px solid #cbd9e3;border-radius:13px;margin:12px 0;padding:13px;background:#fbfdff}.transformer-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}.transformer-head h3{margin:0}.meter{background:#f7f9fb;border:1px solid var(--line);padding:12px;border-radius:11px;margin:10px 0}.meter-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;font-weight:700}.result{background:#edf6f1;border:1px solid #c8e5d4;border-radius:10px;padding:11px;margin-top:10px}.result.warn{background:#fff6e8;border-color:#f1d8a8}.result.bad{background:#fff0ef;border-color:#f0c5c1}.big{font-size:22px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:#f6f8fa;border:1px solid var(--line);padding:12px;border-radius:11px}.stat span{display:block;font-size:12px;color:var(--muted)}.stat strong{font-size:18px;display:block;margin-top:3px;overflow-wrap:anywhere}.pill{font-size:11px;background:#e7f0f6;color:#24516a;padding:4px 8px;border-radius:99px}.footer{font-size:12px;color:var(--muted);line-height:1.55;padding:12px 3px 30px}.hidden{display:none}.notice{padding:10px;background:#fff8e7;border:1px solid #f0dfb6;border-radius:10px;color:#684b0b;font-size:12px;margin:10px 0}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:10px}.card{padding:12px}.hero{padding:17px}.big{font-size:19px}}@media print{
+  @page{size:A4 landscape;margin:6mm}
+  body{background:white!important;color:#17212b;font-size:8px}
+  .wrap{max-width:none;padding:0;margin:0}
+  .wrap>*:not(#printReport){display:none!important}
+  #printReport{display:block!important}
+  #printReport h1{font-size:14px;margin:0 0 3px;color:#123b55}
+  #printReport .report-meta{font-size:8px;margin:0 0 5px}
+  #printReport table{width:100%;border-collapse:collapse;font-size:7px;table-layout:fixed}
+  #printReport th,#printReport td{padding:2px 3px;border:1px solid #cbd6df;text-align:right;white-space:normal;overflow-wrap:anywhere}
+  #printReport th{background:#eaf0f4!important;color:#123b55;font-weight:700;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #printReport th:first-child,#printReport td:first-child{text-align:left}
+  #printReport tr{break-inside:avoid;page-break-inside:avoid}\n  #printReport{display:block!important;width:100%;}
+  #printReport .report-total{margin-top:5px;padding:5px;border:1px solid #cbd6df;font-weight:700;break-inside:avoid;font-size:7px;line-height:1.5}
+  #printReport .report-sld{page-break-before:always;break-before:page;margin-top:8px}
+  #printReport .report-sld h2{font-size:13px;color:#123b55;margin:0 0 6px}
+  #printReport .report-sld .report-sld-legend{font-size:8px;margin:0 0 6px;color:#536577}
+  #printReport .report-sld svg{display:block;width:100%;height:auto;max-width:100%;overflow:visible}
+}
+
+.sld-card{overflow:hidden;border:1px solid #cbd9e5;background:linear-gradient(180deg,#f8fbfe,#eef4f8)}
+.sld-toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 10px}
+.sld-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#536577}
+.sld-legend span{display:inline-flex;align-items:center;gap:5px}
+.sld-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.sld-canvas{overflow-x:auto;overflow-y:hidden;border:1px solid #d5e0e9;border-radius:13px;background:#fff;box-shadow:inset 0 1px 4px #173b5208;-webkit-overflow-scrolling:touch}
+.sld-canvas svg{display:block;max-width:none}
+.sld-note{font-size:11px;color:#637386;margin:9px 2px 0;line-height:1.5}
+.sld-empty{padding:28px 14px;text-align:center;color:#637386;background:#fff;border:1px dashed #bdcbd7;border-radius:12px}
+@media print{.sld-canvas{overflow:visible}.sld-canvas svg{max-width:100%;height:auto}}
+
+</style></head>
+<body><main class="wrap">
+<header class="hero"><h1>⚡ SUBSTATION ENERGY AUDIT PRO</h1><p>11 KV · Transformer-wise एवं Feeder-wise Energy Accounting · Offline Personal Edition</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="pill">OFFLINE READY</span><button class="btn secondary small" id="installBtn" style="display:none">ऐप इंस्टॉल करें</button><span id="appStatus" class="pill">ऐप स्थिति जाँच रहे हैं…</span></div></header>
+<section class="card"><h2>सबस्टेशन एवं रीडिंग अवधि</h2><div class="grid"><div class="field"><label>बिजली घर चुनें (29 सबस्टेशन)</label><select id="stationName"><option value="अलीपुर अटेरना">1. अलीपुर अटेरना</option><option value="वैल्ली">2. वैल्ली</option><option value="कुरथल">3. कुरथल</option><option value="चंदेड़ी">4. चंदेड़ी</option><option value="अटाली">5. अटाली</option><option value="मिण्डकली">6. मिण्डकली</option><option value="जौला">7. जौला</option><option value="कुरलसी">8. कुरलसी</option><option value="बिराल">9. बिराल</option><option value="परासौली">10. परासौली</option><option value="फुगाना">11. फुगाना</option><option value="करोदा महाजन">12. करोदा महाजन</option><option value="सरनावाली">13. सरनावाली</option><option value="डूंगर">14. डूंगर</option><option value="बुढ़ाना रूरल">15. बुढ़ाना रूरल</option><option value="बुढ़ाना टाउन">16. बुढ़ाना टाउन</option><option value="लुसाना">17. लुसाना</option><option value="हबीबपुर">18. हबीबपुर</option><option value="खानपुर">19. खानपुर</option><option value="मोहम्मदपुर राय सिंह">20. मोहम्मदपुर राय सिंह</option><option value="गढ़ी नोवाबाद">21. गढ़ी नोवाबाद</option><option value="कुरावा">22. कुरावा</option><option value="खरड़">23. खरड़</option><option value="भोरा कलां">24. भोरा कलां</option><option value="आदमपुर">25. आदमपुर</option><option value="काकड़ा">26. काकड़ा</option><option value="शहपुर">27. शहपुर</option><option value="शोरम">28. शोरम</option><option value="शाहडाब्बर">29. शाहडाब्बर</option></select></div><div class="field"><label>रीडिंग अवधि / तारीख</label><input id="period" type="text" placeholder="जैसे 11-11-2026, 08:00 से 12-11-2026, 08:00"></div></div><p class="muted">हर बिजली घर का ट्रांसफॉर्मर, फीडर, मीटर नंबर और MF अलग-अलग सेव रहेगा। बिजली घर बदलने पर उसी का पुराना डेटा खुलेगा।</p><p class="muted">सभी मीटरों की पिछली और वर्तमान रीडिंग एक ही समय-अंतराल की भरें। हर मीटर के लिए गणना: (वर्तमान रीडिंग − पिछली रीडिंग) × उसका अलग MF। इसके बाद kWh को 1,000 से भाग देकर MWh में बदला जाएगा।</p></section>
+
+<section class="card" id="cloudCard">
+  <h2>☁️ मोबाइल ↔ कंप्यूटर क्लाउड सिंक</h2>
+  <p class="muted">दोनों डिवाइस पर एक ही Firebase खाते से लॉगिन करें। इंटरनेट उपलब्ध होने पर चुने हुए बिजली घर का डेटा अपने आप सिंक होगा।</p>
+  <div class="grid">
+    <div class="field"><label>ईमेल</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="अपना ईमेल"></div>
+    <div class="field"><label>पासवर्ड</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="पासवर्ड"></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="cloudLogin">लॉगिन / अकाउंट बनाएँ</button>
+    <button class="btn secondary" id="cloudLogout">लॉगआउट</button>
+  </div>
+  <div id="cloudStatus" class="notice">क्लाउड सिंक सेटअप बाकी है। पहले firebase-config.js में अपने Firebase प्रोजेक्ट की कॉन्फ़िगरेशन भरें।</div>
+</section>
+
+<div class="toolbar no-print"><button class="btn" id="addTransformer">＋ ट्रांसफॉर्मर जोड़ें</button><button class="btn secondary" id="saveBtn">डेटा सेव करें</button><button class="btn secondary" id="reportBtn">रिपोर्ट / PDF</button><button class="btn secondary" id="csvBtn">CSV डाउनलोड</button><button class="btn secondary" id="sldToggleBtn" type="button">⚡ SLD डायग्राम</button><button class="btn danger" id="resetBtn">नया डेटा</button></div>
+<section class="card" id="line33Card"><h2>⚡ 33 kV मासिक प्राप्त एनर्जी</h2><p class="muted">यहाँ पूरे महीने 33 kV से प्राप्त कुल Energy केवल MWh में दर्ज करें। 11 kV के सभी Incomer की मासिक Energy से तुलना करके अंतर निकलेगा।</p><div id="line33Meters"></div><div class="result" id="line33Result">33 kV मासिक Energy दर्ज करने पर 33/11 kV ऊर्जा अंतर यहाँ दिखेगा।</div></section><div id="transformers"></div>
+<section class="card sld-card hidden" id="sldPanel">
+  <div class="sld-toolbar"><div><h2 style="margin:0 0 3px">⚡ Single Line Diagram (SLD)</h2><div class="muted" id="sldHeading">33/11 kV सबस्टेशन का सिंगल लाइन डायग्राम</div></div><button class="btn secondary small" id="sldRefreshBtn" type="button">↻ डायग्राम अपडेट</button></div>
+  <div class="sld-legend"><span><i class="sld-dot" style="background:#1682a5"></i> 33 kV सिस्टम</span><span><i class="sld-dot" style="background:#17865b"></i> 11 kV सिस्टम</span><span><i class="sld-dot" style="background:#d28a18"></i> ब्रेकर / स्विच</span></div>
+  <div class="sld-canvas" id="sldCanvas"><div class="sld-empty">डायग्राम तैयार हो रहा है…</div></div>
+  <p class="sld-note">नोट: यह दर्ज ट्रांसफॉर्मर, इनकमर और आउटगोइंग फीडर के आधार पर बना सांकेतिक SLD है। यह लाइव SCADA, वास्तविक ब्रेकर स्थिति या सुरक्षा/प्रोटेक्शन ड्राइंग नहीं है। वास्तविक साइट ड्राइंग से मिलान अवश्य करें।</p>
+</section>
+<section id="printReport" class="hidden"></section>
+<section class="card"><h2>📊 पूरे सबस्टेशन का एनर्जी बैलेंस</h2><div class="stats"><div class="stat"><span>कुल 11 KV इनकमर ऊर्जा</span><strong id="sumIn">0.000 MWh</strong></div><div class="stat"><span>कुल आउटगोइंग ऊर्जा</span><strong id="sumOut">0.000 MWh</strong></div><div class="stat"><span>ऊर्जा अंतर (इनकमर − आउटगोइंग)</span><strong id="sumDiff">0.000 MWh</strong></div><div class="stat"><span>अंतर प्रतिशत</span><strong id="sumPct">0.00%</strong></div></div><div id="overallStatus" class="result">रीडिंग भरने पर एनर्जी बैलेंस यहाँ दिखेगा।</div><p class="muted">सकारात्मक अंतर = इनकमर ऊर्जा आउटगोइंग से अधिक। नकारात्मक अंतर = आउटगोइंग ऊर्जा इनकमर से अधिक; मीटर, MF, समय-अंतराल और डेटा जाँचें।</p></section>
+<section class="card"><h2>रिपोर्ट सारांश</h2><div id="summaryTable" class="muted">अभी कोई ट्रांसफॉर्मर नहीं जोड़ा गया है।</div></section>
+<div class="notice"><b>गणना का नियम:</b> पहले वर्तमान रीडिंग में से पिछली रीडिंग घटेगी, फिर उस मीटर के अपने MF से गुणा होगा। यदि यूनिट kWh है तो परिणाम को 1,000 से भाग देकर MWh में बदला जाएगा। यदि यूनिट MWh है तो भाग नहीं होगा।<br><br><b>महत्वपूर्ण:</b> यह ऊर्जा लेखांकन सहायक है, सुरक्षा/प्रोटेक्शन या लाइव ग्रिड संचालन का उपकरण नहीं। गणना मानती है कि मीटर डिस्प्ले की रीडिंग MF लगाने से पहले की है। यदि किसी मीटर में MF पहले से लागू है तो उसका MF = 1 रखें।</div>
+<div class="footer">डेटा पहले इसी डिवाइस के Local Storage में सुरक्षित रहता है। Firebase सेटअप और लॉगिन के बाद चुने हुए बिजली घर का डेटा उसी खाते वाले मोबाइल और कंप्यूटर में सिंक होगा। CSV बैकअप भी रखें। सभी परिणाम MWh में सामान्यीकृत किए जाते हैं। दशमलव के लिए 12.50 या 12,50 दोनों लिख सकते हैं; परिणाम अधिकतम 6 दशमलव तक दिखेंगे।</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let transformers=[];let nextId=1;
+const STATIONS=["अलीपुर अटेरना", "वैल्ली", "कुरथल", "चंदेड़ी", "अटाली", "मिण्डकली", "जौला", "कुरलसी", "बिराल", "परासौली", "फुगाना", "करोदा महाजन", "सरनावाली", "डूंगर", "बुढ़ाना रूरल", "बुढ़ाना टाउन", "लुसाना", "हबीबपुर", "खानपुर", "मोहम्मदपुर राय सिंह", "गढ़ी नोवाबाद", "कुरावा", "खरड़", "भोरा कलां", "आदमपुर", "काकड़ा", "शहपुर", "शोरम", "शाहडाब्बर"];
+const MASTER_DATA={"बुढ़ाना रूरल":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING-1","meterNo":"HP3009302","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"BASI","meterNo":"HP3009281","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"LUHSANA/VALLEY","meterNo":"HP3009278","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"GARHI","meterNo":"HP3009279","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"S/S","meterNo":"X2385258","unit":"MWh","mf":"","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"10","incomer":{"label":"INCOMING-2","meterNo":"HP3009301","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"BADKATA","meterNo":"HP3009309","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"BASI TOWN","meterNo":"HP3009277","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"ATERNA","meterNo":"HP3009191","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SPARE","meterNo":"306357","unit":"MWh","mf":"0.04","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"खानपुर":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING-1","meterNo":"HP3009344","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"HUSAINPUR KALAN PTW","meterNo":"HP3009348","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"BAWANA PTW","meterNo":"HP3009343","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"KHANPUR TOWN","meterNo":"HP3009259","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]},{"id":2,"name":"Incoming-2","capacity":"10","incomer":{"label":"INCOMING-2","meterNo":"HP3009261","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"UMARPUR TOWN","meterNo":"HP3009345","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KAPOOR GARH PTW","meterNo":"HP3009347","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"UMARPUR PTW","meterNo":"HP3009260","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"HUSAINPUR+BAWANA TOWN","meterNo":"HP3009346","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"GREEN BIO GAS","meterNo":"HP3009235","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"परासौली":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING-1","meterNo":"306202","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"SAINPUR AG","meterNo":"HP3009209","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"S/S","meterNo":"UPP43290","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"SPARE","meterNo":"UPP43209","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING-2","meterNo":"3020700","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"PARASOLI TOWN","meterNo":"HP3009207","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SAINPUR TOWN","meterNo":"HP3009206","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"PARASOLI AG","meterNo":"HP3009205","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SPARE","meterNo":"XC434446","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"हबीबपुर":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING-1","meterNo":"UPP43286","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"MANDWADA AG","meterNo":"HP3009190","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300/150/5A","ctConnected":"300"},{"label":"SARAY AG","meterNo":"HP3009204","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"S/S","meterNo":"HP3009325","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING-2","meterNo":"HP3001845","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"RAYPUR ATERNA AG","meterNo":"HP3009327","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"HABIBPUR AG","meterNo":"HP3009326","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"HABIBPUR TOWN","meterNo":"HP3009329","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"MANDWADA TOWN","meterNo":"HP3009330","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"RAYPUR ATERNA TOWN","meterNo":"HP3009328","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"बिराल":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING-1","meterNo":"U0237774","unit":"MWh","mf":"0.8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},"feeders":[{"label":"WEST AG","meterNo":"HP3009197","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"200-100/5A","ctConnected":"200"},{"label":"EAST BIRAL(TOWN)","meterNo":"HP3009196","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"200-100/5A","ctConnected":"200"},{"label":"BIRAL AG","meterNo":"HP3009195","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING-2","meterNo":"U0237799","unit":"MWh","mf":"0.08","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"NORTH AG HARIYAKHERA","meterNo":"HP3009198","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"DURGANPUR+ HARIYAKHERA TOWN","meterNo":"HP3009186","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"डूंगर":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING-1","meterNo":"620324","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"DUNGAR AG","meterNo":"HP3009267","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"300"},{"label":"DUNGAR (T)","meterNo":"HP3009270","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"सरनावाली":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING-1","meterNo":"U0238001","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"SARNWALI TOWN","meterNo":"HP3009268","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SARNAWALI AG","meterNo":"HP3009349","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"आदमपुर":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING-1","meterNo":"HP3008387","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"ADAMPUR PTW","meterNo":"HP3007416","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400/200/5A","ctConnected":"200"},{"label":"DHINDAWALI PTW","meterNo":"HP3007414","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"PADLI AG","meterNo":"HP3009251","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING-2","meterNo":"HP3007411","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"PADLI TOWN","meterNo":"HP3007412","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"DHINDAWALI TOWN","meterNo":"HP3008386","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"ADAMPUR TOWN","meterNo":"HP3005837","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"गढ़ी नोवाबाद":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING-1","meterNo":"U0237977","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"BABA MANGALGIRI","meterNo":"HP3009264","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING -2","meterNo":"620323","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"TOWN-1","meterNo":"HP3009248","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"TOWN-2","meterNo":"HP3009263","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"लुसाना":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"3020695","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"LUHSANA TOWN","meterNo":"HP3009310","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"LUHSANA PTW","meterNo":"HP3009307","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"RUKANDPUR SPARE","meterNo":"11097988","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"S/S","meterNo":"HP3009276","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]}],"मोहम्मदपुर राय सिंह":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"306483","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"MOHDPUR TOWN","meterNo":"HP3009262","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"MOHDPUR PTW","meterNo":"HP3009250","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"300"},{"label":"KHANPUR","meterNo":"HP3009247","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"300"}]}],"काकड़ा":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"620124","unit":"MWh","mf":"0.12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"KAKRA TOWN","meterNo":"HP3009314","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KAKRA RURAL-2","meterNo":"HP3009315","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KAKRA RURAL-1","meterNo":"HP3009318","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"300"},{"label":"S/S","meterNo":"14069101","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]}],"शोरम":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"303805","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"SORAM TOWN","meterNo":"HP3009305","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SORAM R/L -1","meterNo":"HP3009306","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SORAM TOWN-2","meterNo":"HP3009282","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING -2","meterNo":"304147","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"KESARVA","meterNo":"HP3009304","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SORAM R/L-2","meterNo":"HP3009303","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"शहपुर":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING -1","meterNo":"HP3009299","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"GARHI KHET","meterNo":"HP3009236","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"KASERVA","meterNo":"HP3009192","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"SORAM-2","meterNo":"HP3009300","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"DHANAYAN/GARHI TOWN","meterNo":"HP3009266","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"GARHI TOWN NEW FEEDER","meterNo":"HP3009317","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING-2","meterNo":"HP3009238","unit":"MWh","mf":"6","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"MAIN ROAD/SHAHPUR TOWN","meterNo":"HP3009284","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"S/S","meterNo":"UPP58890","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":3,"name":"Incoming-3","capacity":"10","incomer":{"label":"INCOMING -3","meterNo":"HP3009221","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"MANSOORPUR ROAD","meterNo":"HP3009283","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"HARSOLI","meterNo":"HP3009287","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"GOYALA NEW","meterNo":"HP3009286","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"CHANDPUR","meterNo":"HP3009285","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"}]}],"खरड़":[{"id":1,"name":"Incoming-1","capacity":"8","incomer":{"label":"INCOMING -1 ( OLD MTR.U0233235)","meterNo":"306395","unit":"MWh","mf":"0.12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"DEVIMANDIR","meterNo":"HP3009337","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"MURARI-2","meterNo":"HP3009290","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"S/S","meterNo":"HP3009203","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING -2","meterNo":"XC422624","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"MURARI-1","meterNo":"HP3009216","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SPARE FEEDER","meterNo":"XC432666","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"शाहडाब्बर":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"WBBC2138","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"SHAHDABBAR TOWN","meterNo":"HP3009200","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150-5A","ctConnected":"150"},{"label":"SHAHDABBAR R/L new","meterNo":"HP3009320","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"SULTANPUR/MANDINPUR TOWN","meterNo":"HP3009335","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"MANDINPUR","meterNo":"HP3009258","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"S/S","meterNo":"WBBC2199","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]}],"बुढ़ाना टाउन":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING -1","meterNo":"HP3009265","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"NADI ROAD","meterNo":"HP3009311","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BAROUT ROAD","meterNo":"HP3009308","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"S/S","meterNo":"336630","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"STP NAMAMI GANGE (INDEPENDENT)","meterNo":"HP3009187","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"10","incomer":{"label":"INCOMING -2","meterNo":"HP3009234","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"NAI BASTI","meterNo":"HP3009312","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"TYAGI THEM PARK (INDEPENDENT)","meterNo":"HP3009188","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SPARE","meterNo":"UPP42509","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"फुगाना":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING -1  (Old 335670)","meterNo":"HP3009241","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"GARHI PTW","meterNo":"HP3009244","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KHEDA TOWN","meterNo":"HP3009245","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"HASANPUR PTW","meterNo":"HP3009243","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"S/S","meterNo":"","unit":"MWh","mf":"","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"","ctConnected":""},{"label":"SPARE","meterNo":"","unit":"MWh","mf":"","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"","ctConnected":""}]},{"id":2,"name":"Incoming-2","capacity":"10","incomer":{"label":"INCOMING -2 (Old 633377)","meterNo":"XC408984","unit":"MWh","mf":"2","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"FUGANA TOWN","meterNo":"HP3009242","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"DUNGAR PTW","meterNo":"HP3009246","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"LOI PTW","meterNo":"HP3009189","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"कुरावा":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING -1","meterNo":"X2044652","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"KURAWA PTW","meterNo":"HP3009293","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"GADMALPUR SAGDI PTW","meterNo":"HP3009229","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"S/S","meterNo":"UMV89348","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"10","incomer":{"label":"INCOMING -2","meterNo":"X2247381","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"KHEDIGANI PTW","meterNo":"HP3009230","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KHEDIGANI TOWN","meterNo":"HP3009232","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KURAWA TOWN","meterNo":"HP3009231","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"GADMALPUR SAGDI TOWN","meterNo":"HP3009233","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"करोदा महाजन":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"XB452234","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"KARODA PTW","meterNo":"HP3009218","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KARODA TOWN","meterNo":"HP3009220","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"S/S","meterNo":"HP3009227","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SPARE","meterNo":"XC408572","unit":"MWh","mf":"","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"मिण्डकली":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING -1","meterNo":"XF468392","unit":"MWh","mf":"0.12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"GAGAN (INDEPENDENT)","meterNo":"HP3009289","unit":"MWh","mf":"2","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"200-100/5A","ctConnected":"100"},{"label":"BITAWDA+MINDKALI TOWN","meterNo":"HP3009271","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"MINDKALI PTW","meterNo":"HP3009275","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BARODA-A","meterNo":"HP3009274","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BARODA-B","meterNo":"HP3009272","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BARODA+SATEHDI TOWN","meterNo":"HP3009273","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING -2","meterNo":"HRT75997","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"SATHEDI PTW","meterNo":"HP3009342","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BITAWDA","meterNo":"HP3009341","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"S/S","meterNo":"304186","unit":"MWh","mf":"0.04","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"अलीपुर अटेरना":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"306442","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"KASERVA TOWN/BHASANA AG","meterNo":"HP3009313","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BHASANA TOWN (STOP)","meterNo":"HP3009316","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"S/S","meterNo":"HP3009280","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING -2","meterNo":"306283","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"ALIPUR ATERNA TOWN","meterNo":"HP3009201","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"ALIPUR ATERNA PTW","meterNo":"HP3009202","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"जौला":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING -1","meterNo":"HP3009252","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"SARAI+LOI TOWN","meterNo":"HP3009322","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"KURALSI PTW","meterNo":"HP3009319","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"JOGIYAKHEDA TOWN","meterNo":"HP3009321","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"BIRAL PTW","meterNo":"HP3009324","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"}]},{"id":2,"name":"Incoming-2","capacity":"10","incomer":{"label":"INCOMING -2","meterNo":"HP3009269","unit":"MWh","mf":"12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"SARAI PTW","meterNo":"HP3009297","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"DURGANPUR PTW","meterNo":"HP3009298","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"JAULLA","meterNo":"HP3009323","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"}]}],"कुरलसी":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"306265","unit":"MWh","mf":"0.08","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"800-400/5A","ctConnected":"400"},"feeders":[{"label":"BEHLOOLPUR PTW","meterNo":"HP3009296","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KURALSI TOWN","meterNo":"HP3009331","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"DURGANPUR/KURALSI PTW","meterNo":"HP3009336","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING -2","meterNo":"306302","unit":"MWh","mf":"0.08","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"800-400/5A","ctConnected":"400"},"feeders":[{"label":"KURALSI PTW","meterNo":"HP3009332","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"S/S","meterNo":"15098376","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"SPARE","meterNo":"HP3009333","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"वैल्ली":[{"id":1,"name":"Incoming-1","capacity":"8","incomer":{"label":"INCOMING -1","meterNo":"306128","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"VAILLY I_13027191437VAL(STOP)","meterNo":"HP3009256","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"TANDA MAZRA_13027191437TDN","meterNo":"HP3009253","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"S/S","meterNo":"13002478","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]},{"id":2,"name":"Incoming-2","capacity":"5","incomer":{"label":"INCOMING -2","meterNo":"HP360180","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"VALLY II TOWN_13027191437VLT","meterNo":"HP3009254","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"VALLY III KHADAR BANGAR_13027191437KHB","meterNo":"HP3009257","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"अटाली":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"620341","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"ATALI TOWN_13027191436ATT","meterNo":"HP3006514","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"ATALI PTW_13027191436ATG","meterNo":"HP3006513","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"NAGWA T_13027191436NGT","meterNo":"HP3006515","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"NAGWA PTW_13027191436NGP","meterNo":"HP3006512","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"S/S","meterNo":"HP3006548","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"चंदेड़ी":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"306281","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"CHANDEDHI JUNGLE PTW_13027290552CHA","meterNo":"HP3009338","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"UKAWALI JUNGLE PTW_13027290552UKA","meterNo":"HP3009339","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"CHANDERI + UKAWALI TOWN_13027290552CUT","meterNo":"HP3009340","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"S/S","meterNo":"11548610","unit":"MWh","mf":"1","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]}],"भोरा कलां":[{"id":1,"name":"Incoming-1","capacity":"5","incomer":{"label":"INCOMING -1","meterNo":"336624","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"SISOLI PTW","meterNo":"HP3009219","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"}]},{"id":2,"name":"Incoming-2","capacity":"10","incomer":{"label":"INCOMING -2","meterNo":"620322","unit":"MWh","mf":"0.12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"SIKARPUR TOWN","meterNo":"HP3009225","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BHORA KHURD  TOWN (PTW)","meterNo":"HP3009227","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BHORA KALAN PTW","meterNo":"HP3009240","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KAPURGARH PTW","meterNo":"HP3009237","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"SPARE FEEDER","meterNo":"306184","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BHAJJU PTW","meterNo":"HP3009239","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":3,"name":"Incoming-3","capacity":"5","incomer":{"label":"INCOMING -3","meterNo":"306309","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"SIKARPUR PTW","meterNo":"HP3009226","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"KHARAD PTW","meterNo":"HP3009224","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BHORA KALAN TOWN","meterNo":"HP3009222","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]}],"कुरथल":[{"id":1,"name":"Incoming-1","capacity":"10","incomer":{"label":"INCOMING -1","meterNo":"620123","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"KURTHAL PTW","meterNo":"HP3009214","unit":"MWh","mf":"3","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"300-150/5A","ctConnected":"150"},{"label":"ATALI PTW","meterNo":"HP3009213","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":2,"name":"Incoming-2","capacity":"","incomer":{"label":"INCOMING -3","meterNo":"306282","unit":"MWh","mf":"0.06","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"300"},"feeders":[{"label":"DATANA TOWN","meterNo":"HP3009291","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"},{"label":"ITAWA TOWN","meterNo":"HP3009292","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"}]},{"id":3,"name":"Incoming-3","capacity":"10","incomer":{"label":"INCOMING -2","meterNo":"620127","unit":"MWh","mf":"0.12","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"600-300/5A","ctConnected":"600"},"feeders":[{"label":"NAGWA PTW","meterNo":"HP3009211","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"ITAWA PTW","meterNo":"HP3009215","unit":"MWh","mf":"4","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"200"},{"label":"BITAWADA PTW","meterNo":"HP3009212","unit":"MWh","mf":"8","prev":"0","curr":"0","prevDate":"","currDate":"","lctr":"400-200/5A","ctConnected":"400"}]}]};
+const RECORDS_KEY='substationEnergyAudit29V1';let activeStation='';let line33={monthlyEnergy:'',unit:'MWh'};
+function allRecords(){try{return JSON.parse(localStorage.getItem(RECORDS_KEY)||'{}')}catch(e){return {}}}
+function saveActive(silent=true){try{const all=allRecords();all[activeStation||$('stationName').value]=payload();localStorage.setItem(RECORDS_KEY,JSON.stringify(all));window.dispatchEvent(new CustomEvent('energy-local-save',{detail:{station:activeStation||$('stationName').value,payload:all[activeStation||$('stationName').value]}}));}catch(e){if(!silent)alert('डेटा सेव नहीं हो पाया। मोबाइल स्टोरेज जाँचें।')}}
+function freshStation(){
+ const template=MASTER_DATA[activeStation||$('stationName').value];
+ transformers=template?JSON.parse(JSON.stringify(template)):[newTransformer()];
+ nextId=transformers.reduce((n,t)=>Math.max(n,Number(t.id)||0),0)+1;
+ line33=freshLine33();$('period').value='';render();saveActive();
+}
+function switchStation(){const selected=$('stationName').value;saveActive();activeStation=selected;window.dispatchEvent(new CustomEvent('energy-active-station',{detail:{station:selected}}));const all=allRecords();const p=all[selected];if(p){applyPayload(p)}else{freshStation()}}
+function applyPayload(x){
+ $('period').value=x.period||'';
+ const base=MASTER_DATA[$('stationName').value]||[];
+ const saved=x.transformers||[];
+ if(base.length){
+  const allSaved=saved.flatMap(t=>[t.incomer,...(t.feeders||[])].filter(Boolean));
+  const keepReadings=(bm)=>{
+   const sm=allSaved.find(m=>(m.meterNo&&String(m.meterNo)===String(bm.meterNo)) ||
+      (m.label&&String(m.label).trim().toUpperCase()===String(bm.label).trim().toUpperCase()));
+   return {...bm,
+    prev:sm&&sm.prev!==undefined?sm.prev:'0',
+    curr:sm&&sm.curr!==undefined?sm.curr:'0',
+    prevDate:sm&&sm.prevDate||'',
+    currDate:sm&&sm.currDate||''};
+  };
+  transformers=base.map(mt=>({
+   ...mt,
+   incomer:keepReadings(mt.incomer),
+   feeders:mt.feeders.map(keepReadings)
+  }));
+ }else transformers=saved.length?saved:[newTransformer()];
+ transformers.forEach((t,i)=>{if(t.incomer && t.incomer.label==='11 KV Incomer')t.incomer.label='Incomer '+(i+1);[t.incomer,...(t.feeders||[])].forEach(m=>{m.prevDate=m.prevDate||'';m.currDate=m.currDate||'';});});
+ if(x.line33 && Object.prototype.hasOwnProperty.call(x.line33,'monthlyEnergy')) line33=x.line33;
+ else if(x.line33 && x.line33.incomer) line33={monthlyEnergy:String(energy(x.line33.incomer)||''),unit:'MWh'};
+ else line33=freshLine33();
+ line33.unit='MWh';line33.monthlyEnergy=line33.monthlyEnergy??'';
+ nextId=Math.max(Number(x.nextId)||1,transformers.reduce((n,t)=>Math.max(n,Number(t.id)||0),0)+1);render();
+}
+function meter(label){return {label,meterNo:'',lctr:'',ctConnected:'',unit:'kWh',mf:'1',prev:'0',curr:'0',prevDate:'',currDate:''};}
+function freshLine33(){return {monthlyEnergy:'',unit:'MWh'};}
+function newTransformer(){const id=nextId++;return {id,name:'TR-'+id,capacity:'5',incomer:meter('Incomer '+id),feeders:[meter('Feeder 1'),meter('Feeder 2')]};}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function val(x){
+  // Accept decimal point, decimal comma, and common Indian/international grouping.
+  if(typeof x==='number') return Number.isFinite(x)?x:0;
+  let s=String(x??'').trim().replace(/\s/g,'');
+  if(!s) return 0;
+  if(s.includes(',') && s.includes('.')){
+    // Whichever separator occurs last is treated as the decimal separator.
+    if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',', '.');
+    else s=s.replace(/,/g,'');
+  } else if(s.includes(',')) {
+    const parts=s.split(',');
+    // A single comma followed by exactly three digits is treated as a thousands separator.
+    if(parts.length===2 && parts[1].length===3) s=parts.join('');
+    else s=s.replace(/,/g,'.');
+  }
+  const n=Number(s);
+  return Number.isFinite(n)?n:0;
+}
+function rawDelta(m){return val(m.curr)-val(m.prev);}
+function mfEnergy(m){return rawDelta(m)*val(m.mf);}
+function energy(m){const factor=m.unit==='kWh'?1000:1;return mfEnergy(m)/factor;}
+function fmt(n){return Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:6,useGrouping:false});}
+function line33MeterHTML(){
+ return `<div class="meter"><div class="meter-title"><span>33 kV से पूरे महीने प्राप्त Energy</span><span class="pill">MONTHLY MWh</span></div><div class="grid">
+ <div class="field"><label>मासिक प्राप्त Energy (MWh)</label><input type="number" min="0" step="any" inputmode="decimal" data-line33="monthlyEnergy" value="${esc(line33.monthlyEnergy??'')}" placeholder="उदाहरण: 1200"></div>
+ </div><div class="result">दर्ज मासिक प्राप्त ऊर्जा: <b>${fmt(val(line33.monthlyEnergy))} MWh</b></div></div>`;
+}
+function renderLine33(force=false){
+ if(!line33 || !Object.prototype.hasOwnProperty.call(line33,'monthlyEnergy')) line33=freshLine33();
+ if(force || !$('line33Meters').querySelector('[data-line33="monthlyEnergy"]')) $('line33Meters').innerHTML=line33MeterHTML();
+ const received=val(line33.monthlyEnergy);
+ const incoming=transformers.reduce((sum,t)=>sum+energy(t.incomer),0);
+ const diff=received-incoming,pct=received?(diff/received*100):0;
+ $('line33Result').innerHTML=`<b>33 kV मासिक प्राप्त Energy:</b> ${fmt(received)} MWh &nbsp; | &nbsp; <b>कुल 11 kV Incomer Energy:</b> ${fmt(incoming)} MWh<br><b>33/11 kV ऊर्जा अंतर:</b> ${fmt(diff)} MWh &nbsp; | &nbsp; <b>अंतर प्रतिशत:</b> ${pct.toFixed(2)}%`;
+}
+function meterHTML(t,m,kind,index){const key=kind==='incomer'?'incomer':`feeders.${index}`;return `<div class="meter"><div class="meter-title"><span>${esc(m.label)}</span><span class="pill">${kind==='incomer'?'INCOMER':'OUTGOING FEEDER'}</span></div><div class="grid"><div class="field"><label>${kind==='incomer'?'इनकमर का नाम':'आउटगोइंग फीडर का नाम'}</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="label" value="${esc(m.label)}" placeholder="${kind==='incomer'?'जैसे Incomer-1':'जैसे मुजफ्फरनगर फीडर'}"></div><div class="field"><label>मीटर नंबर</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="meterNo" value="${esc(m.meterNo||'')}" placeholder="मीटर नंबर दर्ज करें"></div><div class="field"><label>LCTR</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="lctr" value="${esc(m.lctr||'')}" placeholder="जैसे 600-300/5A"></div><div class="field"><label>CT Connected</label><input type="text" data-t="${t.id}" data-k="${key}" data-p="ctConnected" value="${esc(m.ctConnected||'')}" placeholder="जैसे 600"></div><div class="field"><label>मीटर यूनिट</label><select data-t="${t.id}" data-k="${key}" data-p="unit"><option ${m.unit==='kWh'?'selected':''}>kWh</option><option ${m.unit==='MWh'?'selected':''}>MWh</option></select></div><div class="field"><label>MF (Multiplying Factor)</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="mf" value="${esc(m.mf)}"></div><div class="field"><label>पिछली रीडिंग (${m.unit})</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="prev" value="${esc(m.prev)}"></div><div class="field"><label>वर्तमान रीडिंग (${m.unit})</label><input type="text" inputmode="decimal" data-t="${t.id}" data-k="${key}" data-p="curr" value="${esc(m.curr)}"></div><div class="field"><label>पुरानी रीडिंग की तारीख</label><input type="date" data-t="${t.id}" data-k="${key}" data-p="prevDate" value="${esc(m.prevDate||'')}"></div><div class="field"><label>नई रीडिंग की तारीख</label><input type="date" data-t="${t.id}" data-k="${key}" data-p="currDate" value="${esc(m.currDate||'')}"></div></div><div class="result ${rawDelta(m)<0?'bad':''}" style="margin-top:9px"><div class="muted">रीडिंग अंतर = वर्तमान − पिछली = <b>${fmt(rawDelta(m))} ${m.unit}</b></div><div class="muted">MF के बाद = अंतर × MF = <b>${fmt(mfEnergy(m))} ${m.unit}</b></div><div style="margin-top:5px">अवधि की वास्तविक ऊर्जा: <b>${fmt(energy(m))} MWh</b></div>${rawDelta(m)<0?'<div class="muted" style="color:#b42318">ध्यान दें: वर्तमान रीडिंग पिछली से कम है। मीटर रीसेट/रोलओवर या गलत एंट्री जाँचें।</div>':''}</div></div>`;}
+function render(){ renderLine33(true); if($('sldPanel') && !$('sldPanel').classList.contains('hidden')) renderSLD(); $('transformers').innerHTML=transformers.map(t=>`<section class="transformer" data-id="${t.id}"><div class="transformer-head"><h3>🔌 ${esc(t.name)}</h3><button class="btn danger small no-print" data-remove="${t.id}">हटाएँ</button></div><div class="grid"><div class="field"><label>ट्रांसफॉर्मर का नाम</label><input data-t="${t.id}" data-p="name" value="${esc(t.name)}"></div><div class="field"><label>क्षमता (MVA)</label><input data-t="${t.id}" data-p="capacity" type="number" min="0" step="any" value="${esc(t.capacity)}"></div></div>${meterHTML(t,t.incomer,'incomer',0)}<div class="meter-title"><span>आउटगोइंग फीडर</span><button class="btn secondary small no-print" data-addfeeder="${t.id}">＋ फीडर जोड़ें</button></div>${t.feeders.map((m,i)=>`<div>${meterHTML(t,m,'feeder',i)}<div class="no-print" style="text-align:right;margin-top:-7px"><button class="btn danger small" data-rmfeed="${t.id}" data-i="${i}">फीडर हटाएँ</button></div></div>`).join('')}<div class="result"><div class="stats"><div class="stat"><span>इनकमर ऊर्जा</span><strong>${fmt(energy(t.incomer))} MWh</strong></div><div class="stat"><span>कुल आउटगोइंग</span><strong>${fmt(t.feeders.reduce((s,m)=>s+energy(m),0))} MWh</strong></div><div class="stat"><span>ऊर्जा अंतर</span><strong>${fmt(energy(t.incomer)-t.feeders.reduce((s,m)=>s+energy(m),0))} MWh</strong></div><div class="stat"><span>अंतर प्रतिशत</span><strong>${energy(t.incomer)!==0?((energy(t.incomer)-t.feeders.reduce((s,m)=>s+energy(m),0))/energy(t.incomer)*100).toFixed(2):'0.00'}%</strong></div></div></div></section>`).join('');calculate();}
+function calculate(){renderLine33();let ins=0,outs=0;const rows=[];transformers.forEach(t=>{const a=energy(t.incomer),b=t.feeders.reduce((s,m)=>s+energy(m),0),d=a-b;ins+=a;outs+=b;rows.push({name:t.name,capacity:t.capacity,in:a,out:b,diff:d,pct:a?(d/a*100):0});});const d=ins-outs;$('sumIn').textContent=fmt(ins)+' MWh';$('sumOut').textContent=fmt(outs)+' MWh';$('sumDiff').textContent=fmt(d)+' MWh';$('sumPct').textContent=(ins?(d/ins*100):0).toFixed(2)+'%';$('overallStatus').className='result '+(d<-.000001?'bad':d>0?'warn':'');$('overallStatus').textContent=ins===0&&outs===0?'रीडिंग भरने पर एनर्जी बैलेंस यहाँ दिखेगा।':`कुल ऊर्जा अंतर ${fmt(d)} MWh है। यह मीटर-आधारित अंतर है; इसे सीधे तकनीकी लाइन लॉस न मानें।`; $('summaryTable').innerHTML=rows.length?`<table><thead><tr><th>ट्रांसफॉर्मर</th><th>क्षमता</th><th>इनकमर MWh</th><th>आउटगोइंग MWh</th><th>अंतर MWh</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.capacity)} MVA</td><td>${fmt(r.in)}</td><td>${fmt(r.out)}</td><td>${fmt(r.diff)}</td></tr>`).join('')}</tbody></table>`:'अभी कोई ट्रांसफॉर्मर नहीं जोड़ा गया है।';}
+
+function sldText(value,max=22){const text=String(value??'').trim();return text.length>max?text.slice(0,max-1)+'…':text;}
+function renderSLD(){
+ const host=$('sldCanvas'); if(!host)return;
+ $('sldHeading').textContent=($('stationName').value||'सबस्टेशन')+' · 33/11 kV · '+transformers.length+' ट्रांसफॉर्मर';
+ if(!transformers.length){host.innerHTML='<div class="sld-empty">अभी कोई ट्रांसफॉर्मर दर्ज नहीं है। पहले ट्रांसफॉर्मर जोड़ें।</div>';return;}
+ const gap=34,colW=310,left=34,top=35,maxFeed=Math.max(1,...transformers.map(t=>(t.feeders||[]).length));
+ const width=left*2+transformers.length*colW+(transformers.length-1)*gap;
+ const height=Math.max(520,510+Math.max(0,maxFeed-3)*24);
+ const xFor=i=>left+i*(colW+gap)+colW/2;
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc($('stationName').value)} 33 by 11 kilovolt single line diagram">
+ <defs><linearGradient id="sldBg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbfdff"/><stop offset="1" stop-color="#f2f7fa"/></linearGradient><filter id="sldShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#173b52" flood-opacity=".12"/></filter></defs>
+ <rect x="0" y="0" width="${width}" height="${height}" fill="url(#sldBg)"/>
+ <text x="${left}" y="22" fill="#176b87" font-size="12" font-weight="800" letter-spacing="1.4">33 kV SIDE</text>
+ <rect x="${left}" y="${top}" width="${width-left*2}" height="44" rx="10" fill="#e6f3f8" stroke="#b5d5e2"/>
+ <text x="${width/2}" y="${top+17}" text-anchor="middle" fill="#14536b" font-size="13" font-weight="800">33 kV INCOMING SUPPLY / BUS</text>
+ <line x1="${left+18}" y1="${top+32}" x2="${width-left-18}" y2="${top+32}" stroke="#1682a5" stroke-width="5" stroke-linecap="round"/>`;
+ transformers.forEach((t,i)=>{
+  const x=xFor(i),tx=esc(t.name||('Transformer '+(i+1))),cap=esc(t.capacity?t.capacity+' MVA':'Capacity not entered');
+  const feeders=t.feeders||[],count=Math.max(1,feeders.length),spread=Math.min(260,Math.max(190,count*74));
+  const start=x-spread/2,step=count>1?spread/(count-1):0;
+  svg+=`<line x1="${x}" y1="${top+44}" x2="${x}" y2="116" stroke="#1682a5" stroke-width="4"/>
+  <rect x="${x-11}" y="78" width="22" height="22" rx="4" fill="#fff7e8" stroke="#d28a18" stroke-width="2"/><path d="M${x-6} 94 L${x+6} 82" stroke="#b7791f" stroke-width="2.5"/><text x="${x+17}" y="92" fill="#8a5a12" font-size="9">CB</text>
+  <line x1="${x}" y1="116" x2="${x}" y2="139" stroke="#1682a5" stroke-width="4"/>
+  <rect x="${x-91}" y="139" width="182" height="76" rx="12" fill="#fff" stroke="#83b6c9" stroke-width="2"/>
+  <circle cx="${x-25}" cy="177" r="20" fill="#eaf5f9" stroke="#1682a5" stroke-width="3"/><circle cx="${x+25}" cy="177" r="20" fill="#eaf5f9" stroke="#1682a5" stroke-width="3"/><path d="M${x-11} 177 Q${x} 157 ${x+11} 177 Q${x} 197 ${x-11} 177" fill="none" stroke="#1682a5" stroke-width="2.5"/>
+  <text x="${x}" y="230" text-anchor="middle" fill="#163b53" font-size="12" font-weight="800">${tx}</text><text x="${x}" y="245" text-anchor="middle" fill="#617386" font-size="10">33/11 kV · ${cap}</text>
+  <line x1="${x}" y1="215" x2="${x}" y2="266" stroke="#17865b" stroke-width="4"/>
+  <rect x="${x-86}" y="266" width="172" height="38" rx="8" fill="#f0faf4" stroke="#9acdb2"/>
+  <text x="${x}" y="281" text-anchor="middle" fill="#176b48" font-size="10" font-weight="800">11 kV INCOMER / METER</text>
+  <text x="${x}" y="295" text-anchor="middle" fill="#476b59" font-size="9">${esc(sldText(t.incomer?.label||'Incomer',12))} · Mtr ${esc(sldText(t.incomer?.meterNo||'—',10))} · MF ${esc(t.incomer?.mf||'—')}</text>
+  <line x1="${x}" y1="304" x2="${x}" y2="331" stroke="#17865b" stroke-width="4"/>
+  <line x1="${x-spread/2-18}" y1="331" x2="${x+spread/2+18}" y2="331" stroke="#17865b" stroke-width="6" stroke-linecap="round"/>
+  <text x="${x}" y="350" text-anchor="middle" fill="#176b48" font-size="10" font-weight="800">11 kV BUSBAR</text>`;
+  if(!feeders.length)svg+=`<text x="${x}" y="392" text-anchor="middle" fill="#7b8997" font-size="11">कोई आउटगोइंग फीडर दर्ज नहीं</text>`;
+  feeders.forEach((f,j)=>{
+   const fx=count===1?x:start+j*step;
+   svg+=`<line x1="${fx}" y1="331" x2="${fx}" y2="377" stroke="#17865b" stroke-width="2.5"/>
+   <rect x="${fx-8}" y="377" width="16" height="17" rx="3" fill="#fff7e8" stroke="#d28a18" stroke-width="1.7"/><path d="M${fx-5} 390 L${fx+5} 380" stroke="#b7791f" stroke-width="2"/>
+   <line x1="${fx}" y1="394" x2="${fx}" y2="408" stroke="#17865b" stroke-width="2.5"/>
+   <rect x="${fx-52}" y="408" width="104" height="65" rx="8" fill="#fff" stroke="#9acdb2" stroke-width="1.5"/>
+   <text x="${fx}" y="424" text-anchor="middle" fill="#176b48" font-size="10" font-weight="800">OUTGOING ${j+1}</text>
+   <text x="${fx}" y="439" text-anchor="middle" fill="#253f50" font-size="10">${esc(sldText(f.label||('Feeder '+(j+1)),16))}</text>
+   <text x="${fx}" y="453" text-anchor="middle" fill="#637386" font-size="8.5">Mtr: ${esc(sldText(f.meterNo||'—',14))}</text>
+   <text x="${fx}" y="465" text-anchor="middle" fill="#637386" font-size="8.5">MF: ${esc(f.mf||'—')}</text>
+   <line x1="${fx}" y1="473" x2="${fx}" y2="492" stroke="#17865b" stroke-width="2.5"/><path d="M${fx-5} 492 L${fx+5} 492" stroke="#17865b" stroke-width="2.5"/>`;
+  });
+ });
+ svg+=`<text x="${left}" y="${height-13}" fill="#748394" font-size="9">SCHEMATIC ONLY · NOT FOR SWITCHING / PROTECTION OPERATIONS</text></svg>`;
+ host.innerHTML=svg;
+}
+function toggleSLD(){const panel=$('sldPanel');panel.classList.toggle('hidden');if(!panel.classList.contains('hidden')){renderSLD();$('sldToggleBtn').textContent='✕ SLD बंद करें';panel.scrollIntoView({behavior:'smooth',block:'start'});}else{$('sldToggleBtn').textContent='⚡ SLD डायग्राम';}}
+$('sldToggleBtn').addEventListener('click',toggleSLD);
+$('sldRefreshBtn').addEventListener('click',renderSLD);
+
+function getMeter(t,key){if(key==='incomer')return t.incomer;const i=Number(key.split('.')[1]);return t.feeders[i];}
+// Typing ke dauran DOM ko dobara render nahi karte; isse mobile keyboard/focus bana rehta hai.
+function updateFromField(el){
+  if(el && el.dataset.line33){line33[el.dataset.line33]=el.value;calculate();try{saveActive();}catch(e){}return;}
+  if(!el || !el.dataset.t) return;
+  const t=transformers.find(x=>x.id===Number(el.dataset.t));
+  if(!t) return;
+  if(el.dataset.k){const m=getMeter(t,el.dataset.k);if(m)m[el.dataset.p]=el.value;}
+  else t[el.dataset.p]=el.value;
+  calculate();
+  try{saveActive();}catch(e){}
+}
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='stationName' || el.id==='period'){
+    try{saveActive();}catch(e){}
+    return;
+  }
+  updateFromField(el);
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.t || el.dataset.line33){updateFromField(el);render();}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.remove){transformers=transformers.filter(t=>t.id!==Number(b.dataset.remove));render();}if(b.dataset.addfeeder){const t=transformers.find(x=>x.id===Number(b.dataset.addfeeder));t.feeders.push(meter('Feeder '+(t.feeders.length+1)));render();}if(b.dataset.rmfeed!==undefined){const t=transformers.find(x=>x.id===Number(b.dataset.rmfeed));t.feeders.splice(Number(b.dataset.i),1);render();}});
+$('addTransformer').onclick=()=>{transformers.push(newTransformer());render();};
+function payload(){return {stationName:activeStation||$('stationName').value,period:$('period').value,transformers,nextId,line33};}
+$('saveBtn').onclick=()=>{saveActive(false);alert('इस बिजली घर का डेटा इसी मोबाइल में सेव हो गया।');};
+function load(){
+  const all=allRecords();
+  // पुराने संस्करण का डेटा सुरक्षित रखते हुए उसे पहले बिजली घर में माइग्रेट करें।
+  if(!Object.keys(all).length){try{const legacy=JSON.parse(localStorage.getItem('substationEnergyAuditV1'));if(legacy){legacy.stationName=STATIONS[0];all[STATIONS[0]]=legacy;localStorage.setItem(RECORDS_KEY,JSON.stringify(all));}}catch(e){}}
+  $('stationName').value=STATIONS[0];activeStation=STATIONS[0];window.dispatchEvent(new CustomEvent('energy-active-station',{detail:{station:activeStation}}));line33=freshLine33();
+  if(all[STATIONS[0]]){applyPayload(all[STATIONS[0]]);return true;}
+  freshStation();return true;
+}
+$('stationName').addEventListener('change',switchStation);
+$('resetBtn').onclick=()=>{if(confirm('क्या आप नया खाली डेटा शुरू करना चाहते हैं? पहले सेव/CSV बैकअप कर लें।')){transformers=[];nextId=1;$('period').value='';transformers.push(newTransformer());render();saveActive();}};
+function buildPrintReport(){
+  const station=esc($('stationName').value||'33/11 KV Substation');
+  const period=esc($('period').value||'उल्लेखित नहीं');
+  let rows='';
+  transformers.forEach(t=>{
+    const all=[{...t.incomer,label:t.incomer.label||'Incomer',kind:'Incomer'},...t.feeders.map(m=>({...m,kind:'Outgoing'}))];
+    all.forEach((m,i)=>{
+      rows+=`<tr>
+        <td>${esc(t.name)}${i===0?`<br><small>${esc(t.capacity)} MVA</small>`:''}</td>
+        <td>${esc(m.kind)}<br>${esc(m.label)}</td>
+        <td>${esc(m.meterNo||'—')}</td><td>${esc(m.lctr||'—')}</td><td>${esc(m.ctConnected||'—')}</td>
+        <td>${esc(m.unit)}</td>
+        <td>${fmt(val(m.prev))}<br><small>${esc(m.prevDate||'तारीख नहीं')}</small></td>
+        <td>${fmt(val(m.curr))}<br><small>${esc(m.currDate||'तारीख नहीं')}</small></td>
+        <td>${fmt(val(m.mf))}</td>
+        <td>${fmt(energy(m))}</td>
+      </tr>`;
+    });
+  });
+  rows+=`<tr><td>33 kV Line</td><td>पूरे महीने की प्राप्त Energy</td><td>—</td><td>MWh</td><td>—</td><td>${fmt(val(line33.monthlyEnergy))}</td><td>1</td><td>${fmt(val(line33.monthlyEnergy))}</td></tr>`;
+  const ins=transformers.reduce((s,t)=>s+energy(t.incomer),0);
+  const outs=transformers.reduce((s,t)=>s+t.feeders.reduce((a,m)=>a+energy(m),0),0);
+  const diff=ins-outs; const lineReceived=val(line33.monthlyEnergy); const lineDiff=lineReceived-ins; const linePct=lineReceived?lineDiff/lineReceived*100:0;
+  // PDF के लिए उसी वर्तमान डेटा से SLD तैयार करें; इसे अलग पेज पर प्रिंट किया जाएगा।
+  renderSLD();
+  const sldSvg = $('sldCanvas')?.querySelector('svg')?.outerHTML || '';
+  $('printReport').innerHTML=`<h1>SUBSTATION ENERGY AUDIT PRO</h1>
+    <p class="report-meta"><b>सबस्टेशन:</b> ${station} &nbsp; | &nbsp; <b>रीडिंग अवधि:</b> ${period}</p>
+    <table><thead><tr>
+      <th>ट्रांसफॉर्मर / क्षमता</th><th>मीटर का प्रकार / नाम</th><th>मीटर नंबर</th><th>LCTR</th><th>CT Connected</th>
+      <th>यूनिट</th><th>पिछली रीडिंग / तारीख</th><th>नई रीडिंग / तारीख</th><th>MF</th><th>ऊर्जा (MWh)</th>
+    </tr></thead><tbody>${rows||'<tr><td colspan="10">कोई ट्रांसफॉर्मर डेटा उपलब्ध नहीं है।</td></tr>'}</tbody></table>
+    <div class="report-total">
+      <b>11 kV ENERGY SUMMARY</b><br>
+      कुल प्राप्त ऊर्जा (Incomer): ${fmt(ins)} MWh &nbsp; | &nbsp; कुल भेजी गई ऊर्जा (Outgoing): ${fmt(outs)} MWh &nbsp; | &nbsp; ऊर्जा अंतर: ${fmt(diff)} MWh &nbsp; | &nbsp; अंतर प्रतिशत: ${(ins?(diff/ins*100):0).toFixed(2)}%
+      <br><b>33 kV LINE SUMMARY</b><br>
+      33 kV मासिक प्राप्त Energy: ${fmt(lineReceived)} MWh &nbsp; | &nbsp; कुल 11 kV Incomer Energy: ${fmt(ins)} MWh &nbsp; | &nbsp; 33/11 kV ऊर्जा अंतर: ${fmt(lineDiff)} MWh &nbsp; | &nbsp; अंतर प्रतिशत: ${linePct.toFixed(2)}%
+      <br><small>नोट: ऊर्जा अंतर मीटर-आधारित बैलेंस है; इसे स्वतः तकनीकी लाइन लॉस न मानें।</small>
+    </div>
+    <section class="report-sld">
+      <h2>⚡ SINGLE LINE DIAGRAM (SLD) – ${station}</h2>
+      <p class="report-sld-legend">33 kV सिस्टम · 11 kV सिस्टम · ब्रेकर / स्विच</p>
+      ${sldSvg || '<p>इस सबस्टेशन के लिए SLD उपलब्ध नहीं है। पहले ट्रांसफॉर्मर और फीडर दर्ज करें।</p>'}
+      <p style="font-size:8px;color:#637386;margin-top:5px">नोट: यह दर्ज ट्रांसफॉर्मर, इनकमर और आउटगोइंग फीडर के आधार पर बना सांकेतिक SLD है। यह लाइव SCADA या सुरक्षा/प्रोटेक्शन ड्राइंग नहीं है।</p>
+    </section>`;
+}
+$('reportBtn').onclick=()=>{
+  buildPrintReport();
+  $('printReport').classList.remove('hidden');
+  window.print();
+};
+window.addEventListener('afterprint',()=>{$('printReport').classList.add('hidden');});
+$('csvBtn').onclick=()=>{const lines=[['Station', $('stationName').value],['Period',$('period').value],[],['Transformer','Capacity MVA','Incomer / Feeder Name','Meter Number','LCTR','CT Connected','Unit','MF','Previous','Previous Date','Current','Current Date','Energy MWh']];transformers.forEach(t=>{[t.incomer,...t.feeders].forEach((m,i)=>lines.push([t.name,t.capacity,m.label,m.meterNo||'',m.lctr||'',m.ctConnected||'',m.unit,m.mf,m.prev,m.prevDate||'',m.curr,m.currDate||'',energy(m).toFixed(6)]));});lines.push(['33 kV Line','','Monthly Received Energy','','','', 'MWh','1','', '',line33.monthlyEnergy||'','',val(line33.monthlyEnergy).toFixed(6)]);const csv=lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='substation-energy-audit.csv';a.click();URL.revokeObjectURL(a.href);};
+if(!load())transformers=[newTransformer(),newTransformer()];render();
+
+// PWA: service worker enables offline use after the first successful online visit.
+let deferredInstallPrompt=null;
+const installBtn=document.getElementById('installBtn');
+const appStatus=document.getElementById('appStatus');
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>{appStatus.textContent='ऑफलाइन ऐप तैयार';}).catch(()=>{appStatus.textContent='ऑफलाइन सेटअप लंबित';}));
+}else if(location.protocol==='file:'){
+  appStatus.textContent='इंस्टॉल के लिए वेबसाइट पर होस्ट करना जरूरी';
+}else{
+  appStatus.textContent='ऑफलाइन सपोर्ट उपलब्ध नहीं';
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installBtn.style.display='inline-block';});
+installBtn.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installBtn.style.display='none';});
+window.addEventListener('appinstalled',()=>{installBtn.style.display='none';appStatus.textContent='ऐप इंस्टॉल हो गया';});
+window.applyEnergyCloudPayload=function(p){applyPayload(p);calculate();};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="./firebase-config.js"></script>
+<script>
+(function(){
+  const status=document.getElementById('cloudStatus');
+  const email=document.getElementById('cloudEmail');
+  const password=document.getElementById('cloudPassword');
+  const loginBtn=document.getElementById('cloudLogin');
+  const logoutBtn=document.getElementById('cloudLogout');
+  let auth=null, db=null, user=null, unsubscribe=null, active='';
+  let applyingRemote=false;
+  const initializedStations=new Set();
+  const saveTimers=new Map();
+  const suppressRemote=new Map();
+
+  function say(msg){ if(status) status.textContent=msg; }
+  function stopListen(){ if(unsubscribe){unsubscribe();unsubscribe=null;} }
+  function stationDoc(station){return db.collection('users').doc(user.uid).collection('stations').doc(encodeURIComponent(station));}
+  function localRecords(){
+    try{return JSON.parse(localStorage.getItem('substationEnergyAudit29V1')||'{}')}catch(e){return {};}
+  }
+  function saveLocal(station,payload){
+    const all=localRecords(); all[station]=payload;
+    localStorage.setItem('substationEnergyAudit29V1',JSON.stringify(all));
+  }
+  function pendingRecords(){try{return JSON.parse(localStorage.getItem('energy2CloudPending')||'{}')}catch(e){return {};}}
+  function setPending(station,payload){const q=pendingRecords();q[station]=payload;localStorage.setItem('energy2CloudPending',JSON.stringify(q));}
+  function clearPending(station, onlyIfSame){
+    const q=pendingRecords();
+    if(onlyIfSame && JSON.stringify(q[station])!==JSON.stringify(onlyIfSame)) return;
+    delete q[station];localStorage.setItem('energy2CloudPending',JSON.stringify(q));
+  }
+  function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+  function hasMeaningfulData(p){
+    if(!p)return false;
+    if(p.period)return true;
+    const meters=[];
+    if(p.line33 && p.line33.monthlyEnergy) return true;
+    (p.transformers||[]).forEach(t=>meters.push(t.incomer,...(t.feeders||[])));
+    return meters.some(m=>m&&(m.meterNo||((m.prev||'0')!=='0')||((m.curr||'0')!=='0')||((m.mf||'1')!=='1')));
+  }
+  async function upload(station,payload,message){
+    const copy=JSON.parse(JSON.stringify(payload));
+    setPending(station,copy);
+    suppressRemote.set(station,JSON.stringify(copy));
+    try{
+      await stationDoc(station).set({payload:copy,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      clearPending(station,copy);
+      say(message || 'क्लाउड पर सेव: '+station);
+    }catch(err){
+      say('क्लाउड सेव लंबित है: '+err.message+' — लोकल डेटा सुरक्षित है।');
+    }
+  }
+  function applyCloud(station,payload){
+    applyingRemote=true;
+    try{
+      saveLocal(station,payload);
+      window.dispatchEvent(new CustomEvent('energy-cloud-load',{detail:{station,payload}}));
+    }finally{
+      applyingRemote=false;
+    }
+  }
+  function watchStation(station){
+    if(!user||!db||!station)return;
+    stopListen(); active=station;
+    say('क्लाउड से '+station+' का डेटा मिलाया जा रहा है…');
+    const ref=stationDoc(station);
+    unsubscribe=ref.onSnapshot(async snap=>{
+      if(!user || active!==station)return;
+      const first=!initializedStations.has(station);
+      initializedStations.add(station);
+
+      if(!snap.exists){
+        if(first){
+          const local=localRecords()[station];
+          if(local) await upload(station,local,'इस डिवाइस का '+station+' डेटा पहली बार क्लाउड पर सेव हुआ।');
+          else say('सिंक चालू: '+station+' के लिए नया रिकॉर्ड है।');
+        }
+        return;
+      }
+
+      const data=snap.data();
+      if(!data || !data.payload)return;
+      const cloud=data.payload;
+      const local=localRecords()[station];
+      const pending=pendingRecords()[station];
+
+      // अपने ही डिवाइस से भेजे गए अपडेट को वापस आने पर conflict न मानें।
+      const suppressed=suppressRemote.get(station);
+      if(suppressed && suppressed===JSON.stringify(cloud)){
+        suppressRemote.delete(station);
+        return;
+      }
+
+      // पहली Cloud snapshot पर ही एक बार निर्णय लें; हर बाद के snapshot पर popup नहीं।
+      if(first){
+        if(pending){
+          await upload(station,pending,'ऑफलाइन बदलाव क्लाउड पर सिंक हो गए: '+station);
+          return;
+        }
+        if(hasMeaningfulData(local) && !same(local,cloud)){
+          const useCloud=window.confirm(station+' के लिए इस डिवाइस और क्लाउड में अलग-अलग डेटा है। OK = क्लाउड डेटा इस डिवाइस पर लें। Cancel = इस डिवाइस का डेटा क्लाउड पर भेजें। पहले CSV बैकअप रखना सुरक्षित है।');
+          if(!useCloud){
+            await upload(station,local,'इस डिवाइस का '+station+' डेटा क्लाउड पर भेज दिया गया।');
+            return;
+          }
+        }
+        applyCloud(station,cloud);
+        say('सिंक चालू: '+station+' का डेटा इस खाते से जुड़ा है।');
+        return;
+      }
+
+      // यदि इस डिवाइस पर नए बदलाव अपलोड होने बाकी हैं, तो दूसरे snapshot से उन्हें न बदलें।
+      if(pending) return;
+      if(!same(local,cloud)){
+        applyCloud(station,cloud);
+        say('क्लाउड से नया डेटा प्राप्त हुआ: '+station);
+      }
+    },e=>say('सिंक त्रुटि: '+e.message));
+  }
+  function init(){
+    if(!window.ENERGY_FIREBASE_CONFIG || !window.ENERGY_FIREBASE_CONFIG.apiKey){
+      say('क्लाउड सिंक अभी सक्रिय नहीं है। firebase-config.js में Firebase की असली config भरना बाकी है। स्थानीय सेविंग चालू है।');
+      loginBtn.disabled=true; return;
+    }
+    try{
+      if(!firebase.apps.length)firebase.initializeApp(window.ENERGY_FIREBASE_CONFIG);
+      auth=firebase.auth(); db=firebase.firestore();
+      auth.onAuthStateChanged(u=>{
+        user=u||null;
+        if(user){
+          initializedStations.clear();
+          say('लॉगिन: '+(user.email||'Firebase user')+' — चुने हुए बिजली घर का सिंक चालू है।');
+          watchStation(document.getElementById('stationName').value);
+        }else{
+          stopListen();initializedStations.clear();
+          say('लॉगआउट है। डेटा इस डिवाइस में लोकल सेव होता रहेगा।');
+        }
+      });
+    }catch(e){say('Firebase config जाँचें: '+e.message);}
+  }
+  loginBtn.addEventListener('click',async()=>{
+    if(!auth)return;
+    const em=email.value.trim(), pw=password.value;
+    if(!em||!pw){say('ईमेल और पासवर्ड दोनों भरें।');return;}
+    loginBtn.disabled=true;
+    try{
+      try{await auth.signInWithEmailAndPassword(em,pw);}
+      catch(err){
+        if(err.code==='auth/user-not-found' || err.code==='auth/invalid-credential'){
+          await auth.createUserWithEmailAndPassword(em,pw);
+        }else throw err;
+      }
+    }catch(e){say('लॉगिन/अकाउंट त्रुटि: '+e.message);}
+    finally{loginBtn.disabled=false;}
+  });
+  logoutBtn.addEventListener('click',async()=>{if(auth)await auth.signOut();});
+  window.addEventListener('energy-active-station',e=>{if(user)watchStation(e.detail.station);});
+  window.addEventListener('energy-local-save',e=>{
+    if(!user||applyingRemote||!db)return;
+    const detail=e.detail;
+    const station=detail.station;
+    const copy=JSON.parse(JSON.stringify(detail.payload));
+    setPending(station,copy);
+    if(saveTimers.has(station))clearTimeout(saveTimers.get(station));
+    const timer=setTimeout(async()=>{
+      saveTimers.delete(station);
+      if(!user||applyingRemote)return;
+      await upload(station,copy);
+    },1000);
+    saveTimers.set(station,timer);
+  });
+  window.addEventListener('energy-cloud-load',e=>{
+    if(e.detail.station!==document.getElementById('stationName').value)return;
+    if(window.applyEnergyCloudPayload)window.applyEnergyCloudPayload(e.detail.payload);
+  });
+  window.addEventListener('online',()=>{
+    if(user&&active){
+      const pending=pendingRecords()[active];
+      if(pending)upload(active,pending,'इंटरनेट वापस आया: ऑफलाइन बदलाव सिंक हो गए।');
+    }
+  });
+  init();
+})();
+</script>
+</body></html>
