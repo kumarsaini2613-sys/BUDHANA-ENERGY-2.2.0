@@ -59,3 +59,12 @@ CLOUD SYNC
 - The previously shared energy-acount Firebase Web App config is now included.
 - Confirm Email/Password is enabled in Firebase Authentication and Firestore is created.
 - Publish owner-only Firestore rules shown above. Then sign in using the same account on each device.
+
+
+SYNC FIX (v5)
+- Removed the repeated OK/Cancel conflict popup.
+- When local and cloud records differ after sign-in, the device copy is preserved in localStorage key energySyncConflictBackupV1, and the shared cloud copy is loaded.
+- Pending offline edits are still uploaded first.
+- Stable comparison ignores JavaScript object-key ordering.
+- Service worker cache version was bumped and the app shell now checks for an updated index.html when online.
+- Before deploying, keep CSV backups on both devices. After deployment, reload the site once while online so the updated service worker installs.

@@ -345,6 +345,21 @@ window.applyEnergyCloudPayload=function(p){applyPayload(p);calculate();};
     (p.transformers||[]).forEach(t=>meters.push(t.incomer,...(t.feeders||[])));
     return meters.some(m=>m&&(m.meterNo||((m.prev||'0')!=='0')||((m.curr||'0')!=='0')||((m.mf||'1')!=='1')));
   }
+  // Object-key order differences must not be treated as different meter data.
+  function stableStringify(value){
+    if(Array.isArray(value))return '['+value.map(stableStringify).join(',')+']';
+    if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableStringify(value[k])).join(',')+'}';
+    return JSON.stringify(value);
+  }
+  // Keep a recoverable local copy before cloud data becomes the active copy.
+  function backupConflict(station,payload){
+    try{
+      const key='energySyncConflictBackupV1';
+      const all=JSON.parse(localStorage.getItem(key)||'{}');
+      all[station]={savedAt:new Date().toISOString(),payload:payload};
+      localStorage.setItem(key,JSON.stringify(all));
+    }catch(e){say('लोकल बैकअप नहीं बन पाया; डेटा बदलने से पहले CSV बैकअप लें।');}
+  }
   function watchStation(station){
     if(!user||!db||!station)return;
     stopListen(); active=station;
@@ -364,13 +379,11 @@ window.applyEnergyCloudPayload=function(p){applyPayload(p);calculate();};
             }catch(err){say('ऑफलाइन बदलाव अभी लंबित हैं; इंटरनेट आने पर फिर कोशिश होगी।');}
             return;
           }
-          if(hasMeaningfulData(local) && JSON.stringify(local)!==JSON.stringify(data.payload)){
-            const useCloud=window.confirm(station+' के लिए इस डिवाइस और क्लाउड में अलग-अलग डेटा है। OK = क्लाउड डेटा इस डिवाइस पर लें। Cancel = इस डिवाइस का डेटा क्लाउड पर भेजें। पहले CSV बैकअप रखना सुरक्षित है।');
-            if(!useCloud){
-              try{await ref.set({payload:local,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});say('इस डिवाइस का '+station+' डेटा क्लाउड पर भेज दिया गया।');}
-              catch(err){setPending(station,local);say('स्थानीय डेटा सुरक्षित है; क्लाउड अपलोड लंबित है।');}
-              return;
-            }
+          if(hasMeaningfulData(local) && stableStringify(local)!==stableStringify(data.payload)){
+            // Cloud is the shared source of truth after sign-in. Preserve the
+            // divergent device copy locally, then load cloud without prompting.
+            backupConflict(station,local);
+            say(station+' का अलग स्थानीय डेटा बैकअप में सुरक्षित किया; साझा क्लाउड डेटा लोड हो रहा है।');
           }
           applyingRemote=true;
           saveLocal(station,data.payload);
